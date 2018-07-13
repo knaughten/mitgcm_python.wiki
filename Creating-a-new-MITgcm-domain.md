@@ -393,7 +393,7 @@ iceberg_meltwater(grid_file, input_dir, output_file, nc_out=nc_out, prec=prec)
 where 
 * `grid_file`: path to your MITgcm NetCDF grid file
 * `input_dir`: path to the directory containing the NEMO output
-* `output_file`: desired path to the binary file to write for MITgcm
+* `output_file`: desired path to the binary file to write
 
 with optional keyword arguments:
 * `nc_out`: path to a NetCDF file to also write the interpolated fields into for checking
