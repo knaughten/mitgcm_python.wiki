@@ -229,7 +229,8 @@ where
 * `grid_file`: path to the NetCDF grid file you created for your new domain
 * `sose_dir`: directory containing your SOSE monthly climatologies (and `grid/` subdirectory) 
 * `output_dir`: directory you would like the MITgcm initial conditions files (binary) to be written into
-and the optional keyword arguments:
+
+with optional keyword arguments:
 * `nc_out`: path to a NetCDF file which the initial conditions will also be written into, so you can check them quickly in Ferret or ncview and make sure everything looks okay.
 * `constant_t`, `constant_s`: temperature (°C) and salinity (psu) to fill ice shelf cavities with. Defaults are `-1.9` and `34.4`.
 * `split`: `180` or `0`, indicating the longitude you would like to split the SOSE grid at. If your domain contains 0°E, set `split=180` (default). If your domain contains 180°E, set `split=0.` If you have a circumpolar domain, try either and hope for the best - it's possible you will have points in the gap between SOSE's periodic boundary and you will have to write a patch to wrap the SOSE data around that boundary.
@@ -296,7 +297,8 @@ where
 * `grid_file`: path to the NetCDF grid file you created for your new domain
 * `sose_dir`: directory containing your SOSE monthly climatologies (and `grid/` subdirectory) 
 * `output_dir`: directory you would like the MITgcm OBCS files (binary) to be written into
-and optional keyword arguments:
+
+with optional keyword arguments:
 * `nc_out`: path to a NetCDF file which the boundary conditions will also be written into, so you can check them quickly in Ferret or ncview and make sure everything looks okay.
 * `prec`: `32` or `64`, matching the value of `exf_iprec_obcs` in `input/data.exf`. If this isn't set, it defaults to the value of `exf_iprec` (which subsequently defaults to `32`). If you're not using EXF in your configuration, match the value of `readBinaryPrec` in `input/data` instead.
 
@@ -385,6 +387,7 @@ where
 * `grid_file`: path to your MITgcm NetCDF grid file
 * `input_dir`: path to the directory containing the NEMO output
 * `output_file`: desired path to the binary file to write for MITgcm
+
 with optional keyword arguments:
 * `nc_out`: path to a NetCDF file to also write the interpolated fields into for checking
 * `prec`: matches `exf_iprec` in your `input/data.exf` namelist (default `32`).
