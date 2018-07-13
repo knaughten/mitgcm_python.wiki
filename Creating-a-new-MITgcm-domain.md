@@ -89,18 +89,40 @@ edit_mask('WSB.nc', 'WSB_edited.nc', key='WSB')
 ```
 
 ## Choose vertical layer thicknesses
-Choose your vertical layer thicknesses. When you ran interp_bedmap2, it will have printed the deepest bathymetry in your domain. If you ran edit_mask, it will have also printed this value, in case it changed. Make sure that the sum of your vertical layer thicknesses is slightly greater than this value. Put them in a plain text file, one value per line (positive, in metres), with no commas.
+
+When you ran `interp_bedmap2`, it will have printed the deepest bathymetry in your domain. If you ran `edit_mask`, it will have also printed this value, in case it changed. Make sure that the sum of your vertical layer thicknesses is slightly greater than this value. Put them in a plain text file, one value per line (positive, in metres), with no commas.
+
+## Digging and zapping
+
 Now we need to address two problems which can arise from ice shelves and z-levels. First, it is sometimes necessary to dig (artificially deepen) the bathymetry in regions with very thin water columns, so that all ocean cells are properly connected in accordance with the BEDMAP2 mask, and the grounding line locations are preserved. Otherwise, subglacial lakes can form with sections of the domain being artificially disconnected. Second, very thin ice shelf drafts should be removed, otherwise this triggers a nasty masking bug in MITgcm (as of July 2018 it is about to be fixed in the master code). To complete both of these steps, run:
+```
 remove_grid_problems(nc_infile, nc_outfile, dz_file, hFacMin=hFacMin, hFacMinDr=hFacMinDr)
-Where nc_infile is the NetCDF grid file after you edited the mask, dz_file is the plain text file with your vertical layer thicknesses, and hFacMin and hFacMinDr agree with the values in your input/data namelist to MITgcm. For example,
+```
+where 
+* `nc_infile`: NetCDF grid file after you edited the mask
+* `dz_file`: plain text file with your vertical layer thicknesses
+* `hFacMin` and `hFacMinDr`: agree with the values in your `input/data` namelist to MITgcm
+For example,
+```
 remove_grid_problems('WSB_edited.nc', 'WSB_final.nc', 'dz_vals', hFacMin=0.1, hFacMinDr=20.)
+```
+
+## Write to binary
 Now it's time to put the bathymetry and ice shelf draft fields in the binary format for reading into MITgcm:
-	write_topo_files(nc_file, bathy_file, draft_file)
-	For example,
-	write_topo_files('WSB_final.nc', 'bathy_WSB', 'draft_WSB')
-Make a bunch of edits to your MITgcm configuration files to reflect the new grid.
-In input/data:
-Section &PARM04: Update xgOrigin, ygOrigin, and dxSpacing based on the values printed by latlon_points. Set delYfile to the file output by latlon_points (eg 'delY_WSB'). delR should be a list of your vertical layer thicknesses. 
+```
+write_topo_files(nc_file, bathy_file, draft_file)
+```
+For example,
+```
+write_topo_files('WSB_final.nc', 'bathy_WSB', 'draft_WSB')
+```
+
+## Edit MITgcm configuration files
+### `input/data`
+Section `&PARM04`: 
+* Update `xgOrigin`, `ygOrigin`, and `dxSpacing` based on the values printed by latlon_points.
+* Set delYfile to the file output by latlon_points (eg 'delY_WSB'). 
+* delR should be a list of your vertical layer thicknesses. 
 Section &PARM05: Set bathyFile to the bathymetry file output by write_topo_files (eg 'bathy_WSB'). 
 Section &PARM01: Make sure that readBinaryPrec=64, because the three binary files we just wrote are 64-bit not 32-bit. If you're also using xmitgcm to convert your binary output to NetCDF, temporarily change debugLevel to 1 or higher so you can generate a new available_diagnostics.log reflecting the new number of vertical layers.
 You'll probably have to update the number of vertical layers in a few variables which have the form <number of layers>*constant - for my configuration I needed to change tRef and sRef (both in section &PARM01), but your configuration might have other such variables, or maybe even none. 
