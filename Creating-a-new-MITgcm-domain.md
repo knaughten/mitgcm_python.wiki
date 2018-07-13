@@ -173,16 +173,18 @@ This will create one global NetCDF file. You can do this on Archer (use the inte
 
 If `which ncrcat` on the command line doesn't come up with anything, either install NCO (on your local machine) or try `module load nco` (on Archer or Scihub; you might have to unload some other modules first).
 
-### Link glueing scripts
+### Get glueing scripts
 On the command line (not ipython),
 ```
-ln -s $ROOTDIR/utils/scripts/gluemnc
-ln -s $ROOTDIR/utils/scripts/xplodemnc
+cp $ROOTDIR/utils/scripts/gluemnc .
+cp $ROOTDIR/utils/scripts/xplodemnc .
 ```
 where `$ROOTDIR` is the path to your copy of the MITgcm source code. 
 
 ### Edit `gluemnc`
-Depending on your version of NCO, you might need to edit `gluemnc` (in which case `cp` the file rather than `ln -s` in the previous step). I was getting errors saying `unrecognized option --dbg_lvl=0` which ultimately led to a global grid file with only the vertical variables in it, and no lat-lon fields at all. To fix this, near the top of `gluemnc` I set the variable `DEBUG` to an empty string instead of its original value of `--dbg_lvl=0`. Might be best to do the same, just to be safe.
+Depending on your version of NCO, you might need to edit `gluemnc`. I was getting errors saying `unrecognized option --dbg_lvl=0` which ultimately led to a global grid file with only the vertical variables in it, and no lat-lon fields at all. 
+
+To fix this, near the top of `gluemnc` I set the variable `DEBUG` to an empty string instead of its original value of `--dbg_lvl=0`. Might be best to do the same, just to be safe.
 
 ### Run the glueing script
 On the command line,
