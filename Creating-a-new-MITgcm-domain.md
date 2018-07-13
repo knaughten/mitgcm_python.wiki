@@ -184,7 +184,7 @@ where `$ROOTDIR` is the path to your copy of the MITgcm source code.
 ### Edit `gluemnc`
 Depending on your version of NCO, you might need to edit `gluemnc`. I was getting errors saying `unrecognized option --dbg_lvl=0` which ultimately led to a global grid file with only the vertical variables in it, and no lat-lon fields at all. 
 
-To fix this, near the top of `gluemnc` I set the variable `DEBUG` to an empty string instead of its original value of `--dbg_lvl=0`. Might be best to do the same, just to be safe.
+To fix this, near the top of `gluemnc` I set the variable `DEBUG` to an empty string instead of its original value of `--dbg_lvl=0`.
 
 ### Run the glueing script
 On the command line,
