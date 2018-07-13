@@ -119,38 +119,79 @@ write_topo_files('WSB_final.nc', 'bathy_WSB', 'draft_WSB')
 
 ## Edit MITgcm configuration files
 ### `input/data`
+Section `&PARM01`: 
+* Make sure that `readBinaryPrec=64`, because the three binary files we just wrote are 64-bit not 32-bit.
+* If you're also using xmitgcm to convert your binary output to NetCDF, temporarily change `debugLevel` to 1 or higher so you can generate a new `available_diagnostics.log` reflecting the new number of vertical layers.
 Section `&PARM04`: 
 * Update `xgOrigin`, `ygOrigin`, and `dxSpacing` based on the values printed by latlon_points.
 * Set delYfile to the file output by latlon_points (eg 'delY_WSB'). 
 * delR should be a list of your vertical layer thicknesses. 
-Section &PARM05: Set bathyFile to the bathymetry file output by write_topo_files (eg 'bathy_WSB'). 
-Section &PARM01: Make sure that readBinaryPrec=64, because the three binary files we just wrote are 64-bit not 32-bit. If you're also using xmitgcm to convert your binary output to NetCDF, temporarily change debugLevel to 1 or higher so you can generate a new available_diagnostics.log reflecting the new number of vertical layers.
-You'll probably have to update the number of vertical layers in a few variables which have the form <number of layers>*constant - for my configuration I needed to change tRef and sRef (both in section &PARM01), but your configuration might have other such variables, or maybe even none. 
-In input/data.shelfice:
-Set SHELFICEtopoFile to the ice shelf draft file output by write_topo_files (eg 'draft_WSB').
-Set SHELFICEloadAnomalyFile to some temporary filename (eg 'pload_tmp') - more on this later.
-In input/data.pkg:
-Set useMNC=.true. This is just temporary so we can create a NetCDF grid file.
-In input/data.obcs (if you're using OBCS):
-In section &OBCS_PARM01, update the values of OB_Iwest, OB_Ieast, OB_Jsouth, and OB_Jnorth as needed to reflect the new values of Ny (for OB_Iwest and OB_Ieast) and Nx (for OB_Jsouth and OB_Jnorth). They will each be in the  form <Nx or Ny>*<constant such as 1 or -1>.
-In code/SIZE.h:
-Update the values of Nz (number of vertical layers), sNx, sNy (tile dimensions) and nPx, nPy (number of tiles in each dimension) such that sNx*nPx=Nx, sNy*nPy=Ny, and sNx, sNy are both around 15-30. Later, you can do proper benchmarking to figure out what is the optimum tile size, but it will likely be around this range. Your total number of processors is nPx*nPy; make sure your aprun commands and PBS job scripts reflect this. 
-In code/packages.conf:
-Add the line mnc to this file if it's not already there.
-Copy the files pointed to by delYfile, bathyFile, SHELFICEtopoFile, and SHELFICEmassFile into the input/ directory. Within this directory, make a copy of SHELFICEtopoFile to the temporary filename pointed to by SHELFICEloadAnomalyFile.
-Recompile the model to apply the changes in SIZE.h.
-Run the model just long enough to output NetCDF grid files, one per processor. Note that before these grid files are written, each package within MITgcm does some consistency checks. We need to fool the model to get past this stage. This is the purpose of the temporary SHELFICEloadAnomalyFile, just so MITgcm doesn't die because no such file exists or has the wrong dimensions. You might also have to switch some packages off depending on your configuration and MITgcm version. The model will die at some point during initialisation, probably when it can't find the initial conditions. But if you've fooled it enough, it will have written a bunch of files of the form grid.t*.nc in the run/ directory. Make sure they are all the same size (with ls -l); it's possible a couple of processors didn't have time to finish writing their grid files before one processor got to the initial conditions stage and died. If you're unlucky enough for this to happen, just run it again and hopefully you won't be unlucky twice.
-Glue these together into one global NetCDF grid file. You can do this on Archer (use the interactive serial postprocessing nodes) but I found it was faster to copy all the files onto my local desktop and do the processing there. Here are the glueing steps:
-Make sure you have NCO available. If which ncrcat doesn't come up with anything, either install NCO (on your local machine) or try module load nco (on Archer or Scihub; you might have to unload some other modules first).
-Link the scripts you need (on the command line, not ipython): 
+Section `&PARM05`: 
+* Set `bathyFile` to the bathymetry file output by `write_topo_files` (eg `'bathy_WSB'`). 
+You'll probably have to update the number of vertical layers in a few variables which have the form <number of layers>*constant - for my configuration I needed to change `tRef` and `sRef` (both in section `&PARM01`), but your configuration might have other such variables, or maybe even none. 
+
+### `input/data.shelfice`
+Set `SHELFICEtopoFile` to the ice shelf draft file output by `write_topo_files` (eg `'draft_WSB'`).
+Set `SHELFICEloadAnomalyFile` to some temporary filename (eg `'pload_tmp'`) - more on this later.
+
+### `input/data.pkg`
+Set `useMNC=.true`. This is just temporary so we can create a NetCDF grid file.
+
+### `input/data.obcs`
+In section `&OBCS_PARM01`, update the values of `OB_Iwest`, `OB_Ieast`, `OB_Jsouth`, and `OB_Jnorth` as needed to reflect the new values of `Ny` (for `OB_Iwest` and `OB_Ieast`) and `Nx` (for `OB_Jsouth` and `OB_Jnorth`). They will each be in the  form <Nx or Ny>*<constant such as 1 or -1>.
+
+### `code/SIZE.h`
+Update the values of `Nz` (number of vertical layers), `sNx`, `sNy` (tile dimensions) and `nPx`, `nPy` (number of tiles in each dimension) such that `sNx`*`nPx`=`Nx`, `sNy`*`nPy`=`Ny`, and `sNx`, `sNy` are both around 15-30. Later, you can do proper benchmarking to figure out what is the optimum tile size, but it will likely be around this range. 
+
+Your total number of processors is `nPx`*`nPy`; make sure your `aprun` commands and PBS job scripts reflect this. 
+
+### `code/packages.conf`
+Add the line `mnc` to this file if it's not already there.
+
+Copy the files pointed to by `delYfile`, `bathyFile`, `SHELFICEtopoFile`, and `SHELFICEmassFile` into the `input/` directory. Within this directory, make a copy of `SHELFICEtopoFile` to the temporary filename pointed to by `SHELFICEloadAnomalyFile.`
+
+Finally, recompile the model to apply the changes in `SIZE.h`.
+
+## Make NetCDF grid files
+
+Run the model just long enough to output NetCDF grid files, one per processor. Note that before these grid files are written, each package within MITgcm does some consistency checks. We need to fool the model to get past this stage. This is the purpose of the temporary `SHELFICEloadAnomalyFile`, just so MITgcm doesn't die because no such file exists or has the wrong dimensions. You might also have to switch some packages off depending on your configuration and MITgcm version. T
+
+he model will die at some point during initialisation, probably when it can't find the initial conditions. But if you've fooled it enough, it will have written a bunch of files of the form `grid.t*.nc` in the `run/` directory. Make sure they are all the same size (with `ls -l`); it's possible a couple of processors didn't have time to finish writing their grid files before one processor got to the initial conditions stage and died. If you're unlucky enough for this to happen, just run it again and hopefully you won't be unlucky twice.
+
+## Glue the grid files together
+
+This will create one global NetCDF file. You can do this on Archer (use the interactive serial postprocessing nodes) but I found it was faster to copy all the files onto my local desktop and do the processing there.
+
+### Make sure you have NCO
+
+If `which ncrcat` on the command line doesn't come up with anything, either install NCO (on your local machine) or try `module load nco` (on Archer or Scihub; you might have to unload some other modules first).
+
+### Link glueing scripts
+On the command line (not ipython),
+```
 ln -s $ROOTDIR/utils/scripts/gluemnc
 ln -s $ROOTDIR/utils/scripts/xplodemnc
-where $ROOTDIR is the path to your copy of the MITgcm source code. 
-Depending on your version of NCO, you might need to edit gluemnc (in which case cp the file rather than ln -s). I was getting errors saying unrecognized option --dbg_lvl=0 which ultimately led to a global grid file with only the vertical variables in it, and no lat-lon fields at all. Near the top of gluemnc, I set the variable DEBUG to an empty string instead of its original value of --dbg_lvl=0, and that fixed the problem. Might be best to do the same, just to be safe.
-Now you can run the glueing script, also on the command line: 
+```
+where `$ROOTDIR` is the path to your copy of the MITgcm source code. 
+
+### Edit `gluemnc`
+Depending on your version of NCO, you might need to edit `gluemnc` (in which case `cp` the file rather than `ln -s` in the previous step). I was getting errors saying `unrecognized option --dbg_lvl=0` which ultimately led to a global grid file with only the vertical variables in it, and no lat-lon fields at all. To fix this, near the top of `gluemnc` I set the variable `DEBUG` to an empty string instead of its original value of `--dbg_lvl=0`. Might be best to do the same, just to be safe.
+
+### Run the glueing script
+On the command line,
+```
 ./gluemnc grid.t*.nc 
-and then go get a cup of tea because this can take a while. If it worked, it should produce the file grid.glob.nc which includes variables such as hFacC, Ro_surf, Depth, etc. This file can now be used by the Grid class in the mitgcm_python repository, which is very useful for things like interpolation and plotting.
+```
+and then go get a cup of tea because this can take a while. If it worked, it should produce the file `grid.glob.nc` which includes variables such as `hFacC`, `Ro_surf`, `Depth`, etc. This file can now be used by the `Grid` class in this repository, which is very useful for things like interpolation and plotting.
+
+## Check the digging
+
 Make sure the digging worked, according to the partial cells generated by MITgcm. In ipython,
+```
 check_final_grid('grid.glob.nc')
-Assuming everything worked, you're done making the grid! Undo any weird changes you made to the model: delete the temporary SHELFICEloadAnomalyFile (to make sure you don't accidentally use it later!), switch MNC back off in input/data.pkg, etc. If you're using xmitgcm, copy available_diagnostics.log from run/ into input/, and in input/data put debugLevel back to its original value.
+```
+Assuming everything worked, you're done making the grid! Now undo any weird changes you made to the model:
+* Delete the temporary `SHELFICEloadAnomalyFile` (to make sure you don't accidentally use it later!)
+* Switch MNC back off in `input/data.pkg`.
+* If you're using xmitgcm, copy `available_diagnostics.log` from `run/` into `input/`, and in `input/data` put `debugLevel` back to its original value.
 
