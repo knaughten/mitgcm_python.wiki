@@ -417,7 +417,7 @@ Make sure `ALLOW_RUNOFF` is defined. If you had to switch it on, you’ll also n
 
 Section `&EXF_NML_02`:
 * Set `runoffstartdate1`, `runoffstartdate2`, and `runoffperiod` as you did for the monthly climatology OBCS before (eg `19790101`, `0`, and `-12.` respectively). 
-* Set `runofffile` to the output_file you just created.
+* Set `runofffile` to the name of the binary file you just created.
 
 Section `&EXF_NML_03`:
 * Set `exf_inscal_runoff=1.E-3` to convert from kg/m<sup>2</sup>/s to m/s.
