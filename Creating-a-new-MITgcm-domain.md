@@ -162,7 +162,7 @@ he model will die at some point during initialisation, probably when it can't fi
 
 This will create one global NetCDF file. You can do this on Archer (use the interactive serial postprocessing nodes) but I found it was faster to copy all the files onto my local desktop and do the processing there.
 
-### Make sure you have NCO
+### Load NCO
 
 If `which ncrcat` on the command line doesn't come up with anything, either install NCO (on your local machine) or try `module load nco` (on Archer or Scihub; you might have to unload some other modules first).
 
@@ -194,4 +194,75 @@ Assuming everything worked, you're done making the grid! Now undo any weird chan
 * Delete the temporary `SHELFICEloadAnomalyFile` (to make sure you don't accidentally use it later!)
 * Switch MNC back off in `input/data.pkg`.
 * If you're using xmitgcm, copy `available_diagnostics.log` from `run/` into `input/`, and in `input/data` put `debugLevel` back to its original value.
+
+# Interpolate initial conditions
+
+This section interpolates initial conditions for temperature, salinity, sea ice area, and sea ice thickness from the [SOSE Southern Ocean reanalysis](http://sose.ucsd.edu/sose_stateestimation_data_05to10.html). This may or may not be the dataset you want for your configuration. If not, hopefully this code will be a good starting point which you can modify to use with another product. Here we use the January climatology for all fields, as it's probably a safe assumption that your simulations start on 1 January.
+
+SOSE is quite good in the open Southern Ocean, but can have some artifacts on the Antarctic continental shelf due to lack of data, and in particular it has no ice shelf cavities. The strategy used by this code is to set constant values for temperature and salinity in ice shelf cavities. Good values, depending on your region, might be -1.9°C (warm enough to cause some ice shelf melting so the cavities flush out quickly, but not ridiculously warm) and 34.4 psu (light enough to prevent any pooling of dense water). 
+
+MITgcm also needs the initial pressure loading anomaly in ice shelf cavities. This is equal to the weight of water displaced by the ice shelf, with respect to the reference density. This code assumes that the water displaced would have the same constant temperature and salinity as the initial conditions in the cavities. Note that this pressure loading is not the same as the actual weight of the ice shelf, because the observed ice shelf mass is in dynamic equilibrium with the real conditions under the cavities (i.e. non-constant temperature and salinity which are probably colder and denser than the values you set, and nonzero velocities). If you try to use ice shelf mass for the pressure loading anomaly in a simulation which is not spun up, it will probably blow up.
+
+With those caveats in mind, here are steps to make initial conditions:
+
+## Get the data
+Get a hold of the SOSE monthly climatologies for temperature (`THETA`), salinity (`SALT`), sea ice area (`SIarea`), and sea ice thickness (`SIheff`). I have pre-computed these from the full monthly fields (using the function `make_sose_climatology` in `ics_obcs.py`, in case you want to add a field) and saved them on Scihub, in the directory `/data/oceans_input/raw_input_data/SOSE_monthly_climatology`. Just copy the entire directory to whichever server or machine you're using. 
+
+If you recompute the climatologies yourself for whatever reason, make sure the filenames match (`THETA_climatology.data, etc.`) or else change the filename patterns in the function `sose_ics` (in `ics_obcs.py`).
+
+Also make sure you have the subdirectory `grid/` which includes the binary grid files for SOSE. (The Matlab grid files in the official SOSE distribution can't be read into python.)
+
+## Interpolate
+Open ipython and load the functions we need:
+```
+from mitgcm_python.ics_obcs import *
+```
+Now do the interpolation:
+```
+sose_ics(grid_file, sose_dir, output_dir, nc_out=nc_out, constant_t=constant_t, constant_s=constant_s, split=split)
+```
+where
+* `grid_file`: path to the NetCDF grid file you created for your new domain
+* `sose_dir`: directory containing your SOSE monthly climatologies (and `grid/` subdirectory) 
+* `output_dir`: directory you would like the MITgcm initial conditions files (binary) to be written into
+and the optional keyword arguments:
+* `nc_out`: path to a NetCDF file which the initial conditions will also be written into, so you can check them quickly in Ferret or ncview and make sure everything looks okay.
+* `constant_t`, `constant_s`: temperature (°C) and salinity (psu) to fill ice shelf cavities with. Defaults are `-1.9` and `34.4`.
+* `split`: `180` or `0`, indicating the longitude you would like to split the SOSE grid at. If your domain contains 0°E, set `split=180` (default). If your domain contains 180°E, set `split=0.` If you have a circumpolar domain, try either and hope for the best - it's possible you will have points in the gap between SOSE's periodic boundary and you will have to write a patch to wrap the SOSE data around that boundary.
+
+For example,
+```
+sose_ics('../mitgcm/cases/WSB_001/input/grid.glob.nc', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='sose_ics.nc', constant_t=-1.9, constant_s=34.4, split=180)
+```
+Take a look at the NetCDF file to make sure nothing crazy happened.
+
+## Calculate pressure load anomaly
+```
+calc_load_anomaly(grid_file, mitgcm_code_path, out_file, constant_t=constant_t, constant_s=constant_s, rhoConst=rhoConst)
+```
+where 
+* `mitgcm_code_path`: path to your copy of the MITgcm source code distribution (so we can use the official python code for the MDJWF density calculation) 
+* `out_file`: path to your desired binary output file
+* `rhoConst`: matches the value in `data/input`
+For example,
+```
+calc_load_anomaly('../mitgcm/cases/WSB_001/input/grid.glob.nc', '../mitgcm/MITgcm/', '../mitgcm/cases/WSB_001/input/pload_WSB', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
+```
+
+## Edit MITgcm configuration files
+
+The SOSE initial conditions files will be called `THETA_SOSE.ini`, etc. Rename these if you like, and move them into your `input/` folder if they weren't written directly in there. Also move the pressure loading anomaly file to `input/`. 
+
+### `input/data`
+In section `&PARM05`, set `hydrogThetaFile='THETA_SOSE.ini'` and `hydrogSaltFile='SALT_SOSE.ini'` (or whatever you renamed them to). 
+
+Also make sure that `eosType='MDJWF'` in section `&PARM01`.
+
+### `input/data.seaice`
+
+Set `AreaFile='SIarea_SOSE.ini'` and `HeffFile='SIheff_SOSE.ini'`.
+
+### `input/data.shelfice`
+
+Set `SHELFICEloadAnomalyFile` to the filename output by `calc_load_anomaly`.
 
