@@ -132,7 +132,8 @@ Section `&PARM04`:
 
 Section `&PARM05`: 
 * Set `bathyFile` to the bathymetry file output by `write_topo_files` (eg `'bathy_WSB'`). 
-You'll probably have to update the number of vertical layers in a few variables which have the form <number of layers>*constant - for my configuration I needed to change `tRef` and `sRef` (both in section `&PARM01`), but your configuration might have other such variables, or maybe even none. 
+
+You'll probably also have to update the number of vertical layers in a few variables which have the form <number of layers>*constant - for my configuration I needed to change `tRef` and `sRef` (both in section `&PARM01`), but your configuration might have other such variables, or maybe even none. 
 
 ### `input/data.shelfice`
 Set `SHELFICEtopoFile` to the ice shelf draft file output by `write_topo_files` (eg `'draft_WSB'`).
