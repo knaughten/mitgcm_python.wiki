@@ -126,7 +126,7 @@ Section `&PARM01`:
 * If you're also using xmitgcm to convert your binary output to NetCDF, temporarily change `debugLevel` to 1 or higher so you can generate a new `available_diagnostics.log` reflecting the new number of vertical layers.
 
 Section `&PARM04`: 
-* Update `xgOrigin`, `ygOrigin`, and `dxSpacing` based on the values printed by latlon_points.
+* Update `xgOrigin`, `ygOrigin`, and `dxSpacing` based on the values printed by `latlon_points`.
 * Set delYfile to the file output by latlon_points (eg 'delY_WSB'). 
 * delR should be a list of your vertical layer thicknesses. 
 
