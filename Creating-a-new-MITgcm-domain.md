@@ -369,7 +369,7 @@ If you do want to balance transport in and out of the domain, set `useOBCSbalanc
 
 All changes are made to the section `&EXF_NML_OBCS`.
 
-For an open eastern boundary, set `obcsEstartdate1` and `siobEstartdate1` to the date code of the beginning of your simulation (eg `19790101`), `obcsEstartdate2` and `siobEstartdate2` to the time code of the beginning of your simulation (probably just `0` for midnight), and `obcsEperiod` and `siobEperiod` to `-12`. (this indicates a monthly climatology). Similarly for the other directions as needed.
+For an open eastern boundary, set `obcsEstartdate1` and `siobEstartdate1` to the date code of the beginning of your simulation (eg `19790101`), `obcsEstartdate2` and `siobEstartdate2` to the time code of the beginning of your simulation (probably just `0` for midnight), and `obcsEperiod` and `siobEperiod` to `-12.` (this indicates a monthly climatology). Similarly for the other directions as needed.
 
 ### `input/data.pkg`
 
