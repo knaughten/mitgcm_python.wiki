@@ -143,7 +143,7 @@ Set `SHELFICEloadAnomalyFile` to some temporary filename (eg `'pload_tmp'`) - mo
 Set `useMNC=.true`. This is just temporary so we can create a NetCDF grid file.
 
 ### `input/data.obcs`
-In section `&OBCS_PARM01`, update the values of `OB_Iwest`, `OB_Ieast`, `OB_Jsouth`, and `OB_Jnorth` as needed to reflect the new values of `Ny` (for `OB_Iwest` and `OB_Ieast`) and `Nx` (for `OB_Jsouth` and `OB_Jnorth`). They will each be in the  form <Nx or Ny>*<constant such as 1 or -1>.
+In section `&OBCS_PARM01`, update the values of `OB_Iwest`, `OB_Ieast`, `OB_Jsouth`, and `OB_Jnorth` as needed to reflect the new values of `Ny` (for `OB_Iwest` and `OB_Ieast`) and `Nx` (for `OB_Jsouth` and `OB_Jnorth`). They will each be in the  form (Nx or Ny)*(constant such as 1 or -1).
 
 ### `code/SIZE.h`
 Update the values of `Nz` (number of vertical layers), `sNx`, `sNy` (tile dimensions) and `nPx`, `nPy` (number of tiles in each dimension) such that `sNx`*`nPx`=`Nx`, `sNy`*`nPy`=`Ny`, and `sNx`, `sNy` are both around 15-30. Later, you can do proper benchmarking to figure out what is the optimum tile size, but it will likely be around this range. 
