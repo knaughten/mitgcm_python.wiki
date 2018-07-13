@@ -62,6 +62,7 @@ where
 * `topo_dir`: path to directory containing the necessary BEDMAP2 binary files. Look at the function definition in `make_domain.py` to figure out what filenames you need; everything is on Scihub in the directory `/data/oceans_input/raw_input_data/bedmap2/bedmap2_bin/`. If your domain goes north of 60°S, you will also need the GEBCO bathymetry file in this directory (`/data/oceans_input/raw_input_data/GEBCO/GEBCO_2014_2D.nc` on Scihub).
 * `nc_outfile`: filename for a NetCDF file that the script will create and save the temporary fields in.
 * `bed_file`: optional keyword argument. If you have an alternate BEDMAP2 bathymetry file (say with some updates by Sebastian Rosier in the Filchner), put this file in the `topo_dir` and set `bed_file` to its filename. Otherwise, leave it out and the code will use the original BEDMAP2 file.
+
 For example,
 ```
 interp_bedmap2(lon, lat, '../topo_data/', 'WSB.nc', bed_file='bedmap2_bed_seb.flt')
