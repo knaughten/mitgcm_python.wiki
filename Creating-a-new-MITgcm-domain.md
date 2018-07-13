@@ -148,7 +148,7 @@ In section `&OBCS_PARM01`, update the values of `OB_Iwest`, `OB_Ieast`, `OB_Jsou
 ### `code/SIZE.h`
 Update the values of `Nz` (number of vertical layers), `sNx`, `sNy` (tile dimensions) and `nPx`, `nPy` (number of tiles in each dimension) such that `sNx*nPx=Nx`, `sNy*nPy=Ny`, and `sNx`, `sNy` are both around 15-30. Later, you can do proper benchmarking to figure out what is the optimum tile size, but it will likely be around this range. 
 
-Your total number of processors is `nPx`*`nPy`; make sure your `aprun` commands and PBS job scripts reflect this. 
+Your total number of processors is `nPx*nPy`; make sure your `aprun` commands and PBS job scripts reflect this. 
 
 ### `code/packages.conf`
 Add the line `mnc` to this file if it's not already there.
