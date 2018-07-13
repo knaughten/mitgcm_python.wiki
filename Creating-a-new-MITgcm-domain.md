@@ -64,7 +64,7 @@ where
 * `bed_file`: optional keyword argument. If you have an alternate BEDMAP2 bathymetry file (say with some updates by Sebastian Rosier in the Filchner), put this file in the `topo_dir` and set `bed_file` to its filename. Otherwise, leave it out and the code will use the original BEDMAP2 file.
 For example,
 ```
-interp_bedmap2(lon, lat, '../topo_data', 'WSB.nc', bed_file='bedmap2_bed_seb.flt')
+interp_bedmap2(lon, lat, '../topo_data/', 'WSB.nc', bed_file='bedmap2_bed_seb.flt')
 ```
 
 ## Edit land mask
