@@ -127,8 +127,8 @@ Section `&PARM01`:
 
 Section `&PARM04`: 
 * Update `xgOrigin`, `ygOrigin`, and `dxSpacing` based on the values printed by `latlon_points`.
-* Set delYfile to the file output by latlon_points (eg 'delY_WSB'). 
-* delR should be a list of your vertical layer thicknesses. 
+* Set `delYfile` to the file output by `latlon_points` (eg `'delY_WSB'`). 
+* `delR` should be a list of your vertical layer thicknesses. 
 
 Section `&PARM05`: 
 * Set `bathyFile` to the bathymetry file output by `write_topo_files` (eg `'bathy_WSB'`). 
