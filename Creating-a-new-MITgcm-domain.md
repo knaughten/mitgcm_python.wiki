@@ -30,7 +30,7 @@ import mitgcm_python
 ```
 If there are no error messages, it imported successfully.
 
-#<a name="grid"></a> Build the grid
+# <a name="grid"></a>Build the grid
 
 For this section, you only need one module from the repository. Every time you launch ipython (or python) during this script, type this line:
 ```
@@ -195,7 +195,7 @@ Assuming everything worked, you're done making the grid! Now undo any weird chan
 * Switch MNC back off in `input/data.pkg`.
 * If you're using xmitgcm, copy `available_diagnostics.log` from `run/` into `input/`, and in `input/data` put `debugLevel` back to its original value.
 
-#<a name="ic"></a> Interpolate initial conditions
+# <a name="ic"></a> Interpolate initial conditions
 
 This section interpolates initial conditions for temperature, salinity, sea ice area, and sea ice thickness from the [SOSE Southern Ocean reanalysis](http://sose.ucsd.edu/sose_stateestimation_data_05to10.html). This may or may not be the dataset you want for your configuration. If not, hopefully this code will be a good starting point which you can modify to use with another product. Here we use the January climatology for all fields, as it's probably a safe assumption that your simulations start on 1 January.
 
@@ -264,7 +264,7 @@ Set `AreaFile='SIarea_SOSE.ini'` and `HeffFile='SIheff_SOSE.ini'`.
 Set `SHELFICEloadAnomalyFile` to the filename output by `calc_load_anomaly`.
 
 
-#<a name="bc"></a>Interpolate boundary conditions
+# <a name="bc"></a>Interpolate boundary conditions
 
 This section interpolates open boundary conditions (OBCS) from the SOSE monthly climatology, for the following variables: temperature, salinity, horizontal ocean velocities, sea surface height, sea ice area and thickness, sea ice velocities. As in the last section, if this isn't the right dataset for your needs, the code will hopefully be a useful starting point.
 
@@ -359,7 +359,7 @@ For an open eastern boundary, set `obcsEstartdate1` and `siobEstartdate1` to the
 
 Make sure `useOBCS=.true.`
 
-#<a name="icebergs"></a>Interpolate iceberg meltwater
+# <a name="icebergs"></a>Interpolate iceberg meltwater
 
 This section interpolates freshwater fluxes from iceberg melting to the model grid, so it can be used as the "runoff" field in the EXF atmospheric forcing package. Here we use output from a recent NEMO simulation with a coupled iceberg model (see  [Storkey et al. 2018](doi:10.5194/gmd-2017-263)), in a monthly climatology. Since this NEMO grid isn’t regular in lat-lon space, interpolation is necessary (otherwise EXF could interpolate for us during the simulation).
 
