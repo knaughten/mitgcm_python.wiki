@@ -153,6 +153,8 @@ Your total number of processors is `nPx*nPy`; make sure your `aprun` commands an
 ### `code/packages.conf`
 Add the line `mnc` to this file if it's not already there.
 
+### Other changes
+
 Copy the files pointed to by `delYfile`, `bathyFile`, `SHELFICEtopoFile`, and `SHELFICEmassFile` into the `input/` directory. Within this directory, make a copy of `SHELFICEtopoFile` to the temporary filename pointed to by `SHELFICEloadAnomalyFile.`
 
 Finally, recompile the model to apply the changes in `SIZE.h`.
