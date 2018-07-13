@@ -32,7 +32,7 @@ If there are no error messages, it imported successfully.
 
 # <a name="grid"></a>Build the grid
 
-For this section, you only need one module from the repository. Every time you launch ipython (or python) during this script, type this line:
+For this section, you only need one module from the repository. Every time you launch ipython (or python) during this section, type this line:
 ```
 from mitgcm_python.make_domain import *
 ```
