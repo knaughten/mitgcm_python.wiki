@@ -24,7 +24,7 @@ This will make a directory called `mitgcm_python`. In order to access the code f
 ```
 export PYTHONPATH=$PYTHONPATH:$HOME/python_code
 ```
-Then either log out and log in again, or `source ~/.bashrc`. To make sure it worked, type `python` or even better `ipython`, and try this command:
+Then either log out and log in again, or type `source ~/.bashrc`. To make sure it worked, type `python` or even better `ipython`, and try this command:
 ```
 import mitgcm_python
 ```
