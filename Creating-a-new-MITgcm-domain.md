@@ -264,9 +264,11 @@ calc_load_anomaly('../mitgcm/cases/WSB_001/input/grid.glob.nc', '../mitgcm/MITgc
 The SOSE initial conditions files will be called `THETA_SOSE.ini`, etc. Rename these if you like, and move them into your `input/` folder if they weren't written directly in there. Also move the pressure loading anomaly file to `input/`. 
 
 ### `input/data`
-In section `&PARM05`, set `hydrogThetaFile='THETA_SOSE.ini'` and `hydrogSaltFile='SALT_SOSE.ini'` (or whatever you renamed them to). 
+Section `&PARM05`:
+* Set `hydrogThetaFile='THETA_SOSE.ini'` and `hydrogSaltFile='SALT_SOSE.ini'` (or whatever you renamed them to). 
 
-Also make sure that `eosType='MDJWF'` in section `&PARM01`.
+Section `&PARM01`:
+* Make sure that `eosType='MDJWF'`. 
 
 ### `input/data.seaice`
 
