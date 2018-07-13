@@ -212,6 +212,11 @@ SOSE is quite good in the open Southern Ocean, but can have some artifacts on th
 
 MITgcm also needs the initial pressure loading anomaly in ice shelf cavities. This is equal to the weight of water displaced by the ice shelf, with respect to the reference density. This code assumes that the water displaced would have the same constant temperature and salinity as the initial conditions in the cavities. Note that this pressure loading is not the same as the actual weight of the ice shelf, because the observed ice shelf mass is in dynamic equilibrium with the real conditions under the cavities (i.e. non-constant temperature and salinity which are probably colder and denser than the values you set, and nonzero velocities). If you try to use ice shelf mass for the pressure loading anomaly in a simulation which is not spun up, it will probably blow up.
 
+In this section, whenever you open ipython, load the correct functions like this:
+```
+from mitgcm_python.ics_obcs import *
+```
+
 ## <a name="sose-data"></a>Get the data
 Get a hold of the SOSE monthly climatologies for temperature (`THETA`), salinity (`SALT`), sea ice area (`SIarea`), and sea ice thickness (`SIheff`). I have pre-computed these from the full monthly fields (using the function `make_sose_climatology` in `ics_obcs.py`, in case you want to add a field) and saved them on Scihub, in the directory `/data/oceans_input/raw_input_data/SOSE_monthly_climatology`. Just copy the entire directory to whichever server or machine you're using. 
 
@@ -222,7 +227,6 @@ Also make sure you have the subdirectory `grid/` which includes the binary grid 
 ## Interpolate
 In ipython,
 ```
-from mitgcm_python.ics_obcs import *
 sose_ics(grid_file, sose_dir, output_dir, nc_out=nc_out, constant_t=constant_t, constant_s=constant_s, split=split)
 ```
 where
