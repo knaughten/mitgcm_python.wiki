@@ -205,7 +205,7 @@ MITgcm also needs the initial pressure loading anomaly in ice shelf cavities. Th
 
 With those caveats in mind, here are steps to make initial conditions:
 
-## Get the data
+## <a name="sose-data"></a>Get the data
 Get a hold of the SOSE monthly climatologies for temperature (`THETA`), salinity (`SALT`), sea ice area (`SIarea`), and sea ice thickness (`SIheff`). I have pre-computed these from the full monthly fields (using the function `make_sose_climatology` in `ics_obcs.py`, in case you want to add a field) and saved them on Scihub, in the directory `/data/oceans_input/raw_input_data/SOSE_monthly_climatology`. Just copy the entire directory to whichever server or machine you're using. 
 
 If you recompute the climatologies yourself for whatever reason, make sure the filenames match (`THETA_climatology.data, etc.`) or else change the filename patterns in the function `sose_ics` (in `ics_obcs.py`).
@@ -213,12 +213,9 @@ If you recompute the climatologies yourself for whatever reason, make sure the f
 Also make sure you have the subdirectory `grid/` which includes the binary grid files for SOSE. (The Matlab grid files in the official SOSE distribution can't be read into python.)
 
 ## Interpolate
-Open ipython and load the functions we need:
+In ipython,
 ```
 from mitgcm_python.ics_obcs import *
-```
-Now do the interpolation:
-```
 sose_ics(grid_file, sose_dir, output_dir, nc_out=nc_out, constant_t=constant_t, constant_s=constant_s, split=split)
 ```
 where
@@ -266,3 +263,145 @@ Set `AreaFile='SIarea_SOSE.ini'` and `HeffFile='SIheff_SOSE.ini'`.
 
 Set `SHELFICEloadAnomalyFile` to the filename output by `calc_load_anomaly`.
 
+
+# Interpolate boundary conditions
+
+This section interpolates open boundary conditions (OBCS) from the SOSE monthly climatology, for the following variables: temperature, salinity, horizontal ocean velocities, sea surface height, sea ice area and thickness, sea ice velocities. As in the last section, if this isn't the right dataset for your needs, the code will hopefully be a useful starting point.
+
+Your domain can have up to four open boundaries (north, south, east, west); in many cases it will just have one or two, as the other boundaries are closed (completely land). Make sure that none of the open boundaries include ice shelf cavities - you might have to sacrifice a small ice shelf cavity and fill it with land during the edit_mask step of grid generation (the WSB grid provides an example of how to do this). 
+
+## Get the data
+
+As for [initial conditions](#sose-data). You will need a few extra SOSE variables this time: `UVEL`, `VVEL`, `ETAN`, `SIuice`, `SIvice`.
+
+## Interpolate
+
+In ipython,
+```
+from mitgcm_python.ics_obcs import *
+```
+Now for each open boundary, run
+```
+sose_obcs(location, grid_file, sose_dir, output_dir, nc_out=nc_out, prec=prec)
+```
+where
+* `location`: `'N'`, `'S'`, `'E'`, or `'W'`
+* `grid_file`: path to the NetCDF grid file you created for your new domain
+* `sose_dir`: directory containing your SOSE monthly climatologies (and `grid/` subdirectory) 
+* `output_dir`: directory you would like the MITgcm OBCS files (binary) to be written into
+and optional keyword arguments:
+* `nc_out`: path to a NetCDF file which the boundary conditions will also be written into, so you can check them quickly in Ferret or ncview and make sure everything looks okay.
+* `prec`: `32` or `64`, matching the value of `exf_iprec_obcs` in `input/data.exf`. If this isn't set, it defaults to the value of `exf_iprec` (which subsequently defaults to `32`). If you're not using EXF in your configuration, match the value of `readBinaryPrec` in `input/data` instead.
+
+For example, the WSB grid has open boundaries to the north and east:
+```
+sose_obcs('N', '../mitgcm/cases/WSB_001/input/grid.glob.nc', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='obcs_n.nc', prec=32)
+sose_obcs('E', '../mitgcm/cases/WSB_001/input/grid.glob.nc', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='obcs_e.nc', prec=32)
+```
+Take a look at the NetCDF files to make sure everything looks okay.
+
+## Edit MITgcm configuration files
+
+The newly generated OBCS files will be named, for example, `THETA_SOSE.OBCS_E` for temperature at the eastern boundary. Move them to `input/` if they're not there already. 
+
+### `code/packages.conf`
+Make sure the line `obcs` exists.
+
+### `code/OBCS_OPTIONS.h`
+Switch on the `ALLOW_OBCS_*` options required for your configuration. For example,
+```
+#define ALLOW_OBCS_NORTH
+#define ALLOW_OBCS_EAST
+```
+Switch on `ALLOW_OBCS_PRESCRIBE` so the files can be read.
+
+You will likely want a sponge for stability, so switch on `ALLOW_OBCS_SPONGE` to compile that code.
+
+It's also a good idea to balance transport in and out of the domain, by automatically correcting the velocities at boundaries every timestep. Otherwise, your sea level can drift substantially. To compile that code, switch on `ALLOW_OBCS_BALANCE`. 
+
+Sea ice OBCS can cause blowups due to disagreements in velocity leading to sea ice convergence. To prevent this, switch on `OBCS_UVICE_OLD` plus one of the five `OBCS_SEAICE_*` options listed below it. I found the most physically realistic option, while still being effective at preventing blowups, was `OBCS_SEAICE_SMOOTH_UVICE_PERP`.
+
+If you actually had to make any of these changes to `code/packages.conf` or `code/OBCS_OPTIONS.h` (i.e. they weren't already there), you'll need to recompile the code.
+
+### `input/data.obcs`
+
+These changes are made to section `&PARM01` unless otherwise specified.
+
+If you have an open eastern boundary, set `OB_Ieast=Ny*-1` where `Ny` matches the output of `latlon_points` during grid generation. Similarly, set `OB_Iwest=Ny*1`, `OB_Jnorth=Nx*-1`, and `OB_Jsouth=Nx*1` as needed.
+
+Again for an open eastern boundary, set 
+```
+OBEtFile='THETA_SOSE.OBCS_E'
+OBEsFile='SALT_SOSE.OBCS_E'
+OBEuFile='UVEL_SOSE.OBCS_E'
+OBEvFile='VVEL_SOSE.OBCS_E'
+OBEetaFile='ETAN_SOSE.OBCS_E'
+OBEaFile='SIarea_SOSE.OBCS_E'
+OBEhFile='SIheff_SOSE.OBCS_E'
+OBEuiceFile='SIuice_SOSE.OBCS_E'
+OBEviceFile='SIvice_SOSE.OBCS_E'
+```
+and similarly for the other directions as needed. If you have a linear free surface (`nonlinFreeSurf=0` in `input/data`) then skip the `OBEeta` line.
+
+Set `useOBCSprescribe=.true.`
+
+If you do want a sponge, set `useOBCSsponge=.true.` and modify the sponge parameters under `&OBCS_PARM03` as needed. Note that `Urelaxobcs*` and `Vrelaxobcs*` correspond to east/west and north/south boundaries respectively, not to velocity variables! Set the relaxation timescale in seconds for the inside of the sponge (`*relaxobcsinner`) and the outside of the sponge (`*relaxobcsbound`), as well as the `spongeThickness` in grid cells. I used 1 year, 1 week, and 8 grid cells (2° latitude in my domain) respectively.
+
+If you do want to balance transport in and out of the domain, set `useOBCSbalance=.true.`
+
+### `input/data.exf`
+
+All changes are made to the section `&EXF_NML_OBCS`.
+
+For an open eastern boundary, set `obcsEstartdate1` and `siobEstartdate1` to the date code of the beginning of your simulation (eg `19790101`), `obcsEstartdate2` and `siobEstartdate2` to the time code of the beginning of your simulation (probably just `0` for midnight), and `obcsEperiod` and `siobEperiod` to `-12`. (this indicates a monthly climatology). Similarly for the other directions as needed.
+
+### `input/data.pkg`
+
+Make sure `useOBCS=.true.`
+
+# Interpolate iceberg meltwater
+
+This section interpolates freshwater fluxes from iceberg melting to the model grid, so it can be used as the "runoff" field in the EXF atmospheric forcing package. Here we use output from a recent NEMO simulation with a coupled iceberg model (see  [Storkey et al. 2018](doi:10.5194/gmd-2017-263)), in a monthly climatology. Since this NEMO grid isn’t regular in lat-lon space, interpolation is necessary (otherwise EXF could interpolate for us during the simulation).
+
+This step is entirely optional, and depending on your configuration you might be quite happy with another product, or with no runoff at all. Assuming you want to go ahead with it, here are the steps:
+
+## Get the NEMO monthly climatology
+All you need to do is check with Pierre Mathiot that he’s okay with you using it, and then I can give you the files.
+
+## Interpolate
+In ipython, 
+```
+from mitgcm_python.forcing import *
+iceberg_meltwater(grid_file, input_dir, output_file, nc_out=nc_out, prec=prec)
+```
+where 
+* `grid_file`: path to your MITgcm NetCDF grid file
+* `input_dir`: path to the directory containing the NEMO output
+* `output_file`: desired path to the binary file to write for MITgcm
+with optional keyword arguments:
+* `nc_out`: path to a NetCDF file to also write the interpolated fields into for checking
+* `prec`: matches `exf_iprec` in your `input/data.exf` namelist (default `32`).
+
+For example,
+```
+iceberg_meltwater(‘../mitgcm/cases/WSB_001/input/grid.glob.nc’, ‘icebergs_NEMO_G07/’, ‘../mitgcm_cases/WSB_001/input/iceberg_melt_NEMO’, nc_out=’icebergs.nc’, prec=32)
+```
+Take a look at the NetCDF file to make sure nothing weird happened.
+
+## Edit MITgcm configuration files
+
+Copy the output_file you just created to `input/`, if it wasn’t written directly in there.
+
+### `code/EXF_OPTIONS.h`
+
+Make sure `ALLOW_RUNOFF` is defined. If you had to switch it on, you’ll also need to recompile the code.
+
+### `data.exf`
+
+Section `&EXF_NML_02`:
+* Set `runoffstartdate1`, `runoffstartdate2`, and `runoffperiod` as you did for the monthly climatology OBCS before (eg `19790101`, `0`, and `-12.` respectively). 
+* Set `runofffile` to the output_file you just created.
+Section `&EXF_NML_03`:
+* Set `exf_inscal_runoff=1.E-3` to convert from kg/m<sup>2</sup>/s to m/s.
+Section `&EXF_NML_04`:
+* Set `runoff_interpMethod=0` so the model doesn’t try to interpolate the input.
