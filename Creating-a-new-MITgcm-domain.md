@@ -253,6 +253,7 @@ where
 * `mitgcm_code_path`: path to your copy of the MITgcm source code distribution (so we can use the official python code for the MDJWF density calculation) 
 * `out_file`: path to your desired binary output file
 * `rhoConst`: matches the value in `data/input`
+
 For example,
 ```
 calc_load_anomaly('../mitgcm/cases/WSB_001/input/grid.glob.nc', '../mitgcm/MITgcm/', '../mitgcm/cases/WSB_001/input/pload_WSB', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
