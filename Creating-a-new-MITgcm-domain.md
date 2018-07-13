@@ -215,7 +215,7 @@ MITgcm also needs the initial pressure loading anomaly in ice shelf cavities. Th
 ## <a name="sose-data"></a>Get the data
 Get a hold of the SOSE monthly climatologies for temperature (`THETA`), salinity (`SALT`), sea ice area (`SIarea`), and sea ice thickness (`SIheff`). I have pre-computed these from the full monthly fields (using the function `make_sose_climatology` in `ics_obcs.py`, in case you want to add a field) and saved them on Scihub, in the directory `/data/oceans_input/raw_input_data/SOSE_monthly_climatology`. Just copy the entire directory to whichever server or machine you're using. 
 
-If you recompute the climatologies yourself for whatever reason, make sure the filenames match (`THETA_climatology.data, etc.`) or else change the filename patterns in the function `sose_ics` (in `ics_obcs.py`).
+If you recompute the climatologies yourself for whatever reason, make sure the filenames match (`THETA_climatology.data`, etc.) or else change the filename patterns in the function `sose_ics` (in `ics_obcs.py`).
 
 Also make sure you have the subdirectory `grid/` which includes the binary grid files for SOSE. (The Matlab grid files in the official SOSE distribution can't be read into python.)
 
