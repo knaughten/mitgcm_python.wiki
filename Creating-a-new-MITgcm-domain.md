@@ -120,13 +120,16 @@ write_topo_files('WSB_final.nc', 'bathy_WSB', 'draft_WSB')
 
 ## Edit MITgcm configuration files
 ### `input/data`
+
 Section `&PARM01`: 
 * Make sure that `readBinaryPrec=64`, because the three binary files we just wrote are 64-bit not 32-bit.
 * If you're also using xmitgcm to convert your binary output to NetCDF, temporarily change `debugLevel` to 1 or higher so you can generate a new `available_diagnostics.log` reflecting the new number of vertical layers.
+
 Section `&PARM04`: 
 * Update `xgOrigin`, `ygOrigin`, and `dxSpacing` based on the values printed by latlon_points.
 * Set delYfile to the file output by latlon_points (eg 'delY_WSB'). 
 * delR should be a list of your vertical layer thicknesses. 
+
 Section `&PARM05`: 
 * Set `bathyFile` to the bathymetry file output by `write_topo_files` (eg `'bathy_WSB'`). 
 You'll probably have to update the number of vertical layers in a few variables which have the form <number of layers>*constant - for my configuration I needed to change `tRef` and `sRef` (both in section `&PARM01`), but your configuration might have other such variables, or maybe even none. 
@@ -155,9 +158,9 @@ Finally, recompile the model to apply the changes in `SIZE.h`.
 
 ## Make NetCDF grid files
 
-Run the model just long enough to output NetCDF grid files, one per processor. Note that before these grid files are written, each package within MITgcm does some consistency checks. We need to fool the model to get past this stage. This is the purpose of the temporary `SHELFICEloadAnomalyFile`, just so MITgcm doesn't die because no such file exists or has the wrong dimensions. You might also have to switch some packages off depending on your configuration and MITgcm version. T
+Run the model just long enough to output NetCDF grid files, one per processor. Note that before these grid files are written, each package within MITgcm does some consistency checks. We need to fool the model to get past this stage. This is the purpose of the temporary `SHELFICEloadAnomalyFile`, just so MITgcm doesn't die because no such file exists or has the wrong dimensions. You might also have to switch some packages off depending on your configuration and MITgcm version. 
 
-he model will die at some point during initialisation, probably when it can't find the initial conditions. But if you've fooled it enough, it will have written a bunch of files of the form `grid.t*.nc` in the `run/` directory. Make sure they are all the same size (with `ls -l`); it's possible a couple of processors didn't have time to finish writing their grid files before one processor got to the initial conditions stage and died. If you're unlucky enough for this to happen, just run it again and hopefully you won't be unlucky twice.
+The model will die at some point during initialisation, probably when it can't find the initial conditions. But if you've fooled it enough, it will have written a bunch of files of the form `grid.t*.nc` in the `run/` directory. Make sure they are all the same size (with `ls -l`); it's possible a couple of processors didn't have time to finish writing their grid files before one processor got to the initial conditions stage and died. If you're unlucky enough for this to happen, just run it again and hopefully you won't be unlucky twice.
 
 ## Glue the grid files together
 
@@ -402,7 +405,9 @@ Make sure `ALLOW_RUNOFF` is defined. If you had to switch it on, you’ll also n
 Section `&EXF_NML_02`:
 * Set `runoffstartdate1`, `runoffstartdate2`, and `runoffperiod` as you did for the monthly climatology OBCS before (eg `19790101`, `0`, and `-12.` respectively). 
 * Set `runofffile` to the output_file you just created.
+
 Section `&EXF_NML_03`:
 * Set `exf_inscal_runoff=1.E-3` to convert from kg/m<sup>2</sup>/s to m/s.
+
 Section `&EXF_NML_04`:
 * Set `runoff_interpMethod=0` so the model doesn’t try to interpolate the input.
