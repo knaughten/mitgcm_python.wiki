@@ -6,7 +6,7 @@ This page describes how to create a new MITgcm domain and all its components:
 
 The code creates polar spherical grids (i.e. regular in lat-lon space), with constant resolution scaled by cos of latitude. It is designed for realistic Antarctic domains including ice shelf cavities, which don’t do anything too weird with open boundary conditions. It has not been tested for domains with a periodic boundary (e.g. circumpolar domains).
 
-The code is quite efficient; for a quarter-degree Weddell Sea domain (460 x 374 x 66 points), it took less than about 45 minutes to run everything from start to finish. However, it might take you longer to make decisions about what you want, get a hold of datasets, etc.
+The code is quite efficient; for a quarter-degree Weddell Sea domain (460 x 374 x 66 points), it took me about 45 minutes to run everything from start to finish. However, it might take you longer to make decisions about what you want, get a hold of datasets, etc.
 
 Some instructions (eg file paths to datasets) are only relevant to BAS staff. Some instructions also assume you are running MITgcm with the workflow used by most people at BAS (e.g. all files in `input/` are symlinked into `run/`).
 
