@@ -335,7 +335,7 @@ You will likely want a sponge for stability, so switch on `ALLOW_OBCS_SPONGE` to
 
 It's also a good idea to balance transport in and out of the domain, by automatically correcting the velocities at boundaries every timestep. Otherwise, your sea level can drift substantially. To compile that code, switch on `ALLOW_OBCS_BALANCE`. 
 
-Sea ice OBCS can cause blowups due to disagreements in velocity leading to sea ice convergence. To prevent this, switch on `OBCS_UVICE_OLD` plus one of the five `OBCS_SEAICE_*` options listed below it. I found the most physically realistic option, while still being effective at preventing blowups, was `OBCS_SEAICE_SMOOTH_UVICE_PERP`. If you are still getting weird rows of thick ice near the boundaries, try `OBCS_SEAICE_AVOID_CONVERGENCE` instead.
+Sea ice OBCS can cause blowups due to disagreements in velocity leading to sea ice convergence. To prevent this, switch on `OBCS_UVICE_OLD` plus one of the five `OBCS_SEAICE_*` options listed below it. Right now I am using `OBCS_SEAICE_AVOID_CONVERGENCE`.
 
 If you actually had to make any of these changes to `code/packages.conf` or `code/OBCS_OPTIONS.h` (i.e. they weren't already there), you'll need to recompile the code.
 
