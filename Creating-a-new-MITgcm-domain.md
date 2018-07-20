@@ -232,7 +232,7 @@ Take a look at the NetCDF file to make sure nothing crazy happened.
 
 ## Calculate pressure load anomaly
 ```
-calc_load_anomaly(grid_file, mitgcm_code_path, out_file, constant_t=constant_t, constant_s=constant_s, rhoConst=rhoConst)
+calc_load_anomaly(grid_path, mitgcm_code_path, out_file, constant_t=constant_t, constant_s=constant_s, rhoConst=rhoConst)
 ```
 where 
 * `mitgcm_code_path`: path to your copy of the MITgcm source code distribution (so we can use the official python code for the MDJWF density calculation) 
@@ -241,7 +241,7 @@ where
 
 For example,
 ```
-calc_load_anomaly('../mitgcm/cases/WSB_001/input/grid.glob.nc', '../mitgcm/MITgcm/', '../mitgcm/cases/WSB_001/input/pload_WSB', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
+calc_load_anomaly('../mitgcm/cases/WSB_001/grid/', '../mitgcm/MITgcm/', '../mitgcm/cases/WSB_001/input/pload_WSB', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
 ```
 
 ## Edit MITgcm configuration files
@@ -282,11 +282,11 @@ from mitgcm_python.ics_obcs import *
 ```
 Now for each open boundary, run
 ```
-sose_obcs(location, grid_file, sose_dir, output_dir, nc_out=nc_out, prec=prec)
+sose_obcs(location, grid_path, sose_dir, output_dir, nc_out=nc_out, prec=prec)
 ```
 where
 * `location`: `'N'`, `'S'`, `'E'`, or `'W'`
-* `grid_file`: path to the NetCDF grid file you created for your new domain
+* `grid_path`: path to directory containing grid files
 * `sose_dir`: directory containing your SOSE monthly climatologies (and `grid/` subdirectory) 
 * `output_dir`: directory you would like the MITgcm OBCS files (binary) to be written into
 
@@ -296,8 +296,8 @@ with optional keyword arguments:
 
 For example, the WSB grid has open boundaries to the north and east:
 ```
-sose_obcs('N', '../mitgcm/cases/WSB_001/input/grid.glob.nc', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='obcs_n.nc', prec=32)
-sose_obcs('E', '../mitgcm/cases/WSB_001/input/grid.glob.nc', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='obcs_e.nc', prec=32)
+sose_obcs('N', '../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='obcs_n.nc', prec=32)
+sose_obcs('E', '../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='obcs_e.nc', prec=32)
 ```
 Take a look at the NetCDF files to make sure everything looks okay.
 
@@ -320,7 +320,7 @@ You will likely want a sponge for stability, so switch on `ALLOW_OBCS_SPONGE` to
 
 It's also a good idea to balance transport in and out of the domain, by automatically correcting the velocities at boundaries every timestep. Otherwise, your sea level can drift substantially. To compile that code, switch on `ALLOW_OBCS_BALANCE`. 
 
-Sea ice OBCS can cause blowups due to disagreements in velocity leading to sea ice convergence. To prevent this, switch on `OBCS_UVICE_OLD` plus one of the five `OBCS_SEAICE_*` options listed below it. Experiment with them to see which is the most realistic in your domain.
+Sea ice OBCS can cause blowups due to disagreements in velocity leading to sea ice convergence. To prevent this, switch on `OBCS_UVICE_OLD` plus one of the five `OBCS_SEAICE_*` options listed below it. Experiment with them to see which is the most realistic in your domain. I have had the most luck with `OBCS_SEAICE_SMOOTH_UVICE_PERP`.
 
 If you actually had to make any of these changes to `code/packages.conf` or `code/OBCS_OPTIONS.h` (i.e. they weren't already there), you'll need to recompile the code.
 
@@ -373,10 +373,10 @@ All you need to do is check with Pierre Mathiot that he’s okay with you using 
 In ipython, 
 ```
 from mitgcm_python.forcing import *
-iceberg_meltwater(grid_file, input_dir, output_file, nc_out=nc_out, prec=prec)
+iceberg_meltwater(grid_path, input_dir, output_file, nc_out=nc_out, prec=prec)
 ```
 where 
-* `grid_file`: path to your MITgcm NetCDF grid file
+* `grid_path`: path to directory containing grid files
 * `input_dir`: path to the directory containing the NEMO output
 * `output_file`: desired path to the binary file to write
 
@@ -386,7 +386,7 @@ with optional keyword arguments:
 
 For example,
 ```
-iceberg_meltwater(‘../mitgcm/cases/WSB_001/input/grid.glob.nc’, ‘icebergs_NEMO_G07/’, ‘../mitgcm_cases/WSB_001/input/iceberg_melt_NEMO’, nc_out=’icebergs.nc’, prec=32)
+iceberg_meltwater(‘../mitgcm/cases/WSB_001/grid/’, ‘icebergs_NEMO_G07/’, ‘../mitgcm_cases/WSB_001/input/iceberg_melt_NEMO’, nc_out=’icebergs.nc’, prec=32)
 ```
 Take a look at the NetCDF file to make sure nothing weird happened.
 
