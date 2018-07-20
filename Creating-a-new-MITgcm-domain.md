@@ -20,15 +20,18 @@ To download the code,
 ```
 git clone https://github.com/knaughten/mitgcm_python.git
 ```
-This will make a directory called `mitgcm_python`. In order to access the code from any directory, add this line to the bottom of your `~/.bashrc`: 
+This will make a directory called `mitgcm_python`. In order to access the code from any directory, as well as some python tools distributed with MITgcm which this repository relies on, add this line to the bottom of your `~/.bashrc`: 
 ```
-export PYTHONPATH=$PYTHONPATH:$HOME/python_code
+export PYTHONPATH=$PYTHONPATH:$HOME/python_code:$ROOTDIR/utils/python/MITgcmutils
 ```
-Then either log out and log in again, or type `source ~/.bashrc`. To make sure it worked, type `python` or even better `ipython`, and try this command:
+where `$ROOTDIR` is the path to your copy of the MITgcm source code distribution.
+
+Then either log out and log in again, or type `source ~/.bashrc`. To make sure it worked, type `python` or even better `ipython`, and try these commands:
 ```
 import mitgcm_python
+import MITgcmutils
 ```
-If there are no error messages, it imported successfully.
+If there are no error messages, everything imported successfully.
 
 # <a name="grid"></a>Build the grid
 
