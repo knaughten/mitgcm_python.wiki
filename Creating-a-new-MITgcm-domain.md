@@ -212,10 +212,10 @@ Also make sure you have the subdirectory `grid/` which includes the binary grid 
 ## Interpolate
 In ipython,
 ```
-sose_ics(grid_file, sose_dir, output_dir, nc_out=nc_out, constant_t=constant_t, constant_s=constant_s, split=split)
+sose_ics(grid_path, sose_dir, output_dir, nc_out=nc_out, constant_t=constant_t, constant_s=constant_s, split=split)
 ```
 where
-* `grid_file`: path to the NetCDF grid file you created for your new domain
+* `grid_path`: path to directory containing grid files
 * `sose_dir`: directory containing your SOSE monthly climatologies (and `grid/` subdirectory) 
 * `output_dir`: directory you would like the MITgcm initial conditions files (binary) to be written into
 
@@ -226,7 +226,7 @@ with optional keyword arguments:
 
 For example,
 ```
-sose_ics('../mitgcm/cases/WSB_001/input/grid.glob.nc', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='sose_ics.nc', constant_t=-1.9, constant_s=34.4, split=180)
+sose_ics('../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='sose_ics.nc', constant_t=-1.9, constant_s=34.4, split=180)
 ```
 Take a look at the NetCDF file to make sure nothing crazy happened.
 
