@@ -232,16 +232,15 @@ Take a look at the NetCDF file to make sure nothing crazy happened.
 
 ## Calculate pressure load anomaly
 ```
-calc_load_anomaly(grid_path, mitgcm_code_path, out_file, constant_t=constant_t, constant_s=constant_s, rhoConst=rhoConst)
+calc_load_anomaly(grid_path, out_file, constant_t=constant_t, constant_s=constant_s, rhoConst=rhoConst)
 ```
 where 
-* `mitgcm_code_path`: path to your copy of the MITgcm source code distribution (so we can use the official python code for the MDJWF density calculation) 
 * `out_file`: path to your desired binary output file
 * `rhoConst`: matches the value in `data/input`
 
 For example,
 ```
-calc_load_anomaly('../mitgcm/cases/WSB_001/grid/', '../mitgcm/MITgcm/', '../mitgcm/cases/WSB_001/input/pload_WSB', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
+calc_load_anomaly('../mitgcm/cases/WSB_001/grid/', '../mitgcm/cases/WSB_001/input/pload_WSB', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
 ```
 
 ## Edit MITgcm configuration files
