@@ -143,7 +143,7 @@ Set `SHELFICEtopoFile` to the ice shelf draft file output by `write_topo_files` 
 Set `SHELFICEloadAnomalyFile` to some temporary filename (eg `'pload_tmp'`) - more on this later.
 
 ### `input/data.pkg`
-Set `useMNC=.true`. This is just temporary so we can create a NetCDF grid file.
+If `useMNC=.true.`, set it to `.false.`. False is the default so if there is no line about MNC at all, you're fine.
 
 ### `input/data.obcs`
 In section `&OBCS_PARM01`, update the values of `OB_Iwest`, `OB_Ieast`, `OB_Jsouth`, and `OB_Jnorth` as needed to reflect the new values of `Ny` (for `OB_Iwest` and `OB_Ieast`) and `Nx` (for `OB_Jsouth` and `OB_Jnorth`). They will each be in the  form (Nx or Ny)*(constant such as 1 or -1).
@@ -153,20 +153,60 @@ Update the values of `Nz` (number of vertical layers), `sNx`, `sNy` (tile dimens
 
 Your total number of processors is `nPx*nPy`; make sure your `aprun` commands and PBS job scripts reflect this. 
 
-### `code/packages.conf`
-Add the line `mnc` to this file if it's not already there.
-
 ### Other changes
 
 Copy the files pointed to by `delYfile`, `bathyFile`, and `SHELFICEtopoFile` into the `input/` directory. Within this directory, make a copy of `SHELFICEtopoFile` to the temporary filename pointed to by `SHELFICEloadAnomalyFile.`
 
 Finally, recompile the model to apply the changes in `SIZE.h`.
 
-## Make NetCDF grid files
+## Make MITgcm grid files
 
-Run the model just long enough to output NetCDF grid files, one per processor. Note that before these grid files are written, each package within MITgcm does some consistency checks. We need to fool the model to get past this stage. This is the purpose of the temporary `SHELFICEloadAnomalyFile`, just so MITgcm doesn't die because no such file exists or has the wrong dimensions. You might also have to switch some packages off depending on your configuration and MITgcm version. 
+Run the model just long enough to output binary grid files, which have useful derived variables such as partial cell fractions. We will need these files later, for things like interpolating initial conditions. Note that before these grid files are written, each package within MITgcm does some consistency checks. We need to fool the model to get past this stage. This is the purpose of the temporary `SHELFICEloadAnomalyFile`, just so MITgcm doesn't die because no such file exists or has the wrong dimensions. You might also have to switch some packages off depending on your configuration and MITgcm version. 
 
-The model will die at some point during initialisation, probably when it can't find the initial conditions. But if you've fooled it enough, it will have written a bunch of files of the form `grid.t*.nc` in the `run/` directory. Make sure they are all the same size (with `ls -l`); it's possible a couple of processors didn't have time to finish writing their grid files before one processor got to the initial conditions stage and died. If you're unlucky enough for this to happen, just run it again and hopefully you won't be unlucky twice.
+The model will die at some point during initialisation, probably when it can't find the initial conditions. But if you've fooled it enough, it will have written the following files into the `run/` directory:
+```
+Depth.data  DRF.meta  hFacC.data  hFacW.meta  RF.data  XG.meta
+Depth.meta  DXG.data  hFacC.meta  RAC.data    RF.meta  YC.data
+DRC.data    DXG.meta  hFacS.data  RAC.meta    XC.data  YC.meta
+DRC.meta    DYG.data  hFacS.meta  RC.data     XC.meta  YG.data
+DRF.data    DYG.meta  hFacW.data  RC.meta     XG.data  YG.meta
+```
+or
+```
+Depth.data  
+Depth.meta  
+DRC.data    
+DRC.meta    
+DRF.data    
+DRF.meta  
+DXG.data  
+DXG.meta  
+DYG.data  
+DYG.meta  
+hFacC.data  
+hFacC.meta  
+hFacS.data  
+hFacS.meta  
+hFacW.data  
+hFacW.meta  
+RAC.data    
+RAC.meta    
+RC.data     
+RC.meta     
+RF.data  
+RF.meta  
+XC.data  
+XC.meta  
+XG.data  
+XG.meta
+YC.data
+YC.meta
+YG.data
+YG.meta
+```
+
+
+a bunch of files of the form `grid.t*.nc` in the `run/` directory. Make sure they are all the same size (with `ls -l`); it's possible a couple of processors didn't have time to finish writing their grid files before one processor got to the initial conditions stage and died. If you're unlucky enough for this to happen, just run it again and hopefully you won't be unlucky twice.
 
 ## Glue the grid files together
 
