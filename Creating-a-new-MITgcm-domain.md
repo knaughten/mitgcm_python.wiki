@@ -183,7 +183,7 @@ where `grid_path` is the path to the directory with the binary grid files you cr
 ```
 check_final_grid('../grid/')
 ```
-The code will print a message confirming that everything worked.
+If all is well, the code will print a message confirming that everything worked.
 
 Assuming this is the case, you're done making the grid! Now undo any weird changes you made to the model:
 * Delete the temporary `SHELFICEloadAnomalyFile` (to make sure you don't accidentally use it later!)
