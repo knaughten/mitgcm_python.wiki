@@ -20,7 +20,7 @@ To download the code,
 ```
 git clone https://github.com/knaughten/mitgcm_python.git
 ```
-This will make a directory called `mitgcm_python`. Note that this repository relies on some python tools distributed with MITgcm, which will need to be in your `PYTHONPATH`. It is also useful to add the `mitgcm_python` code itself to your `PYTHONPATH` so you can access it from any directory. So add this line to the bottom of your `~/.bashrc`: 
+This will make a directory called `mitgcm_python`. Note that this repository relies on some python tools distributed with MITgcm, which will need to be in your `PYTHONPATH`. It is also useful to add the mitgcm_python code itself to your `PYTHONPATH` so you can access it from any directory. So add this line to the bottom of your `~/.bashrc`: 
 ```
 export PYTHONPATH=$PYTHONPATH:$HOME/python_code: $ROOTDIR/utils/python/MITgcmutils
 ```
