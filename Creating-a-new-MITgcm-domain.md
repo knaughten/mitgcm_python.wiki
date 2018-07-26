@@ -126,7 +126,7 @@ write_topo_files('WSB_final.nc', 'bathy_WSB', 'draft_WSB')
 
 Section `&PARM01`: 
 * Make sure that `readBinaryPrec=64`, because the three binary files we just wrote are 64-bit not 32-bit.
-* If you're also using xmitgcm to convert your binary output to NetCDF, temporarily change `debugLevel` to 1 or higher so you can generate a new `available_diagnostics.log` reflecting the new number of vertical layers.
+* If you're also using xmitgcm to convert your binary output to NetCDF, temporarily change `debugLevel` to 1 or higher so you can generate a new `available_diagnostics.log` reflecting the new number of vertical layers. Delete the file `input/available_diagnostics.log` so the symlink doesn't mess things up.
 
 Section `&PARM04`: 
 * Update `xgOrigin`, `ygOrigin`, and `dxSpacing` based on the values printed by `latlon_points`.
