@@ -161,7 +161,7 @@ Finally, recompile the model to apply the changes in `SIZE.h`.
 
 ## Make MITgcm grid files
 
-Run the model just long enough to output binary grid files, which have useful derived variables such as partial cell fractions. We will need these files later, for things like interpolating initial conditions. Note that before these grid files are written, each package within MITgcm does some consistency checks. We need to fool the model to get past this stage. This is the purpose of the temporary `SHELFICEloadAnomalyFile`, just so MITgcm doesn't die because no such file exists or has the wrong dimensions. You might also have to switch some packages off depending on your configuration and MITgcm version. 
+Run the model just long enough to output binary grid files, which have useful derived variables such as partial cell fractions. We will need these files later, for things like interpolating initial conditions. Note that before these grid files are written, each package within MITgcm does some consistency checks. We need to fool the model to get past this stage. This is the purpose of the temporary `SHELFICEloadAnomalyFile`, just so MITgcm doesn't die because no such file exists or has the wrong dimensions. You might also have to switch some packages off depending on your configuration and MITgcm version. I had to switch off RBCS.
 
 The model will die at some point during initialisation, probably when it can't find the initial conditions. But if you've fooled it enough, it will have written the following files into the `run/` directory:
 ```
@@ -187,6 +187,7 @@ If everything looks good, the code will print a message saying so.
 
 Assuming this is the case, you're done making the grid! Now undo any weird changes you made to the model:
 * Delete the temporary `SHELFICEloadAnomalyFile` (to make sure you don't accidentally use it later!)
+* Switch on any packages you had to switch off (such as RBCS)
 * If you're using xmitgcm, copy `available_diagnostics.log` from `run/` into `input/`, and in `input/data` put `debugLevel` back to its original value.
 
 # <a name="ic"></a> Interpolate initial conditions
