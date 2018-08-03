@@ -301,6 +301,29 @@ sose_obcs('E', '../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', 
 ```
 Take a look at the NetCDF files to make sure everything looks okay.
 
+## Correct velocities to balance net transport
+
+These open boundary conditions will almost definitely not conserve volume (due to differences in the land masks between your domain and SOSE's, as well as interpolation artifacts). If you do nothing, the sea level will probably drift like crazy, and if you are using a nonlinear free surface the model will eventually blow up. Therefore, it's necessary to add or subtract a very small number from the normal velocity at each open boundary, so the net transport into and out of the domain balances.
+
+This will not work perfectly. The actual transport through each boundary is affected by the sea surface height, and the OBCS sponge (which is usually necessary to prevent blowups) means that velocity at the boundaries doesn't have to match the prescribed fields exactly. The total volume of the domain is also affected by freshwater fluxes, such as precipitation, evaporation, melting and freezing of sea ice and ice shelves. However, balancing the OBCS transport is a good way to get rid of the first-order drift. If you still notice a significant drift in sea level during the simulations, you can alter the OBCS normal velocities again later to counteract this drift (read the `balance_obcs` function of `ics_obcs.py` for hints on how to calculate this correction).
+
+But right now, there are two options. One is to tell MITgcm to balance the transport through the open boundaries at every timestep (the next section describes how to do this). However, this approach is not appropriate if your simulation uses tides. In this case, you need to calculate the correction offline so the transport balances in the long term, but the tides are still allowed to slosh everything around in the short term. To do this, run the following script in ipython:
+
+```
+balance_obcs(grid_path, obcs_file_w_u=obcs_file_w_u, obcs_file_e_u=obcs_file_e_u, obcs_file_s_v=obcs_file_s_v, obcs_file_n_v=obcs_file_n_v, prec=prec)
+```
+where
+* `grid_path`: path to directory containing grid files
+* `obcs_file_w_u`, `obcs_file_e_u`, `obcs_file_s_v`, `obcs_file_n_v`: path to files output by `sose_obcs`, for `UVEL` at the western and eastern boundaries and `VVEL` at the southern and northern boundaries respectively. You only need to set the files where open boundaries exist; leave the others out.
+* `prec`: matches what you told `sose_obcs`
+
+For example,
+```
+balance_obcs('../mitgcm/cases/WSB_001/grid/', obcs_file_e_u='../mitgcm/cases/WSB_001/input/UVEL_SOSE.OBCS_E', obcs_file_n_v='../mitgcm/cases/WSB_001/input/VVEL_SOSE.OBCS_N', prec=32)
+```
+
+The OBCS files will be overwritten with corrected fields.
+
 ## Edit MITgcm configuration files
 
 The newly generated OBCS files will be named, for example, `THETA_SOSE.OBCS_E` for temperature at the eastern boundary. Move them to `input/` if they're not there already. 
@@ -318,7 +341,7 @@ Switch on `ALLOW_OBCS_PRESCRIBE` so the files can be read.
 
 You will likely want a sponge for stability, so switch on `ALLOW_OBCS_SPONGE` to compile that code.
 
-It's also a good idea to balance transport in and out of the domain, by automatically correcting the velocities at boundaries every timestep. Otherwise, your sea level can drift substantially. To compile that code, switch on `ALLOW_OBCS_BALANCE`. 
+If you do want to balance OBCS transport online every timestep (i.e. you didn't do the `balance_obcs` step), switch on `ALLOW_OBCS_BALANCE`. 
 
 Sea ice OBCS can cause blowups due to disagreements in velocity leading to sea ice convergence. To prevent this, switch on `OBCS_UVICE_OLD` plus one of the five `OBCS_SEAICE_*` options listed below it. Experiment with them to see which is the most realistic in your domain. I have had the most luck with `OBCS_SEAICE_SMOOTH_UVICE_PERP`.
 
@@ -348,7 +371,7 @@ Set `useOBCSprescribe=.true.`
 
 If you do want a sponge, set `useOBCSsponge=.true.` and modify the sponge parameters under `&OBCS_PARM03` as needed. Note that `Urelaxobcs*` and `Vrelaxobcs*` correspond to east/west and north/south boundaries respectively, not to velocity variables! Set the relaxation timescale in seconds for the inside of the sponge (`*relaxobcsinner`) and the outside of the sponge (`*relaxobcsbound`), as well as the `spongeThickness` in grid cells. I used 1 year, 1 week, and 8 grid cells (2° latitude in my domain) respectively.
 
-If you do want to balance transport in and out of the domain, set `useOBCSbalance=.true.`
+If you do want to balance OBCS transport online every timestep (i.e. you didn't do the `balance_obcs` step), set `useOBCSbalance=.true.`
 
 ### `input/data.exf`
 
