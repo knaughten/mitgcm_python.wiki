@@ -305,7 +305,7 @@ Take a look at the NetCDF files to make sure everything looks okay.
 
 These open boundary conditions will almost definitely not conserve volume (due to differences in the land masks between your domain and SOSE's, as well as interpolation artifacts). If you do nothing, the sea level will probably drift like crazy, and if you are using a nonlinear free surface the model will eventually blow up. Therefore, it's necessary to add or subtract a very small number from the normal velocity at each open boundary, so the net transport into and out of the domain balances.
 
-This will not work perfectly. The actual transport through each boundary is affected by the sea surface height, and the OBCS sponge (which is usually necessary to prevent blowups) means that velocity at the boundaries doesn't have to match the prescribed fields exactly. The total volume of the domain is also affected by freshwater fluxes, such as precipitation, evaporation, and melting/freezing of sea ice and ice shelves. However, balancing the OBCS transport is a good way to get rid of the first-order drift. If you still notice a significant drift in sea level during the simulations, you can alter the OBCS normal velocities again later to counteract this drift (read the `balance_obcs` function of `ics_obcs.py` for hints on how to calculate this correction).
+This will not work perfectly. The actual transport through each boundary is affected by the sea surface height, and the OBCS sponge (which is usually necessary to prevent blowups) means that velocity at the boundaries doesn't have to match the prescribed fields exactly. The total volume of the domain is also affected by freshwater fluxes, such as precipitation, evaporation, and melting/freezing of sea ice and ice shelves. However, balancing the OBCS transport is a good way to get rid of the first-order drift. If you still notice a significant drift in sea level during the simulations, you can alter the OBCS normal velocities again later to counteract this drift (more on that later).
 
 But right now, there are two options. One is to tell MITgcm to balance the transport through the open boundaries at every timestep (the next section describes how to do this). However, this approach is not appropriate if your simulation will be using tides. In this case, you need to calculate the correction offline so the transport balances in the long term, but the tides are still allowed to slosh everything around in the short term. To do this, run the following script in ipython:
 
@@ -323,6 +323,15 @@ balance_obcs('../mitgcm/cases/WSB_001/grid/', obcs_file_e_u='../mitgcm/cases/WSB
 ```
 
 The OBCS files will be overwritten with corrected fields.
+
+When you start running the model in anger, if the sea level still drifts substantially (likely if you are in a region of net sea ice export and have `useRealFreshwaterFlux=.true.`), you can correct this using the same function. Figure out how much the area-averaged sea surface height changed during your simulation (the code in `timeseries.py` will be helpful here). Then call the function with some extra arguments:
+```
+balance_obcs(grid_path, obcs_file_w_u=obcs_file_w_u, obcs_file_e_u=obcs_file_e_u, obcs_file_s_v=obcs_file_s_v, obcs_file_n_v=obcs_file_n_v, prec=prec, option='correct', d_eta=d_eta, d_t=d_t)
+```
+where `d_eta` is the change in area-averaged sea surface height in metres, and `d_t` is the length of your test simulation in years. For example,
+```
+balance_obcs('../mitgcm/cases/WSB_001/grid/', obcs_file_e_u='../mitgcm/cases/WSB_001/input/UVEL_SOSE.OBCS_E', obcs_file_n_v='../mitgcm/cases/WSB_001/input/VVEL_SOSE.OBCS_N', prec=32, option='correct', d_eta=-7, d_t=6)
+```
 
 ## Edit MITgcm configuration files
 
