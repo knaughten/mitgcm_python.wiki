@@ -2,6 +2,7 @@ This page describes how to create a new MITgcm domain and all its components:
 * [The grid](#grid) (including interpolation of topography and ice shelf draft)
 * [Initial conditions](#ic) (including ice shelf pressure load anomaly)
 * [Open boundary conditions](#bc)
+* [Surface salinity restoring](#ssrestoring) (optional)
 * [Iceberg meltwater](#icebergs) (optional)
 
 The code creates polar spherical grids (i.e. regular in lat-lon space), with constant resolution scaled by cos of latitude. It is designed for realistic Antarctic domains including ice shelf cavities, which don’t do anything too weird with open boundary conditions. It has not been tested for domains with a periodic boundary (e.g. circumpolar domains).
@@ -391,6 +392,63 @@ For an open eastern boundary, set `obcsEstartdate1` and `siobEstartdate1` to the
 ### `input/data.pkg`
 
 Make sure `useOBCS=.true.`
+
+# <a name="ssrestoring"></a>Interpolate surface salinity for restoring
+
+This section interpolates surface salinity from SOSE to the model grid, and sets up a mask for surface salinity restoring using RBCS in a monthly climatology. It does not restore on the continental shelf (defined by regions where the bathymetry is shallower than some threshold), because we don't trust SOSE very much on the continental shelf, and don't want to interfere with convection here. The boundary between the restoring and no-restoring regions is smoothed (i.e. the restoring mask is strictly between 0 and 1) so no sharp gradients in surface salinity result.
+
+Surface salinity restoring is entirely optional, but if you would like to do, here are the steps:
+
+## Get the data
+
+As for [initial conditions](#sose-data). The only variable you need this time is SALT.
+
+## Interpolate
+In ipython,
+```
+from mitgcm_python.forcing import *
+sose_sss_restoring(grid_path, sose_dir, output_salt_file, output_mask_file, nc_out=nc_out, h0=h0, obcs_sponge=obcs_sponge, split=split)
+```
+where 
+* `grid_path`: path to directory containing grid files
+* `sose_dir`: directory containing your SOSE monthly climatologies (and `grid/` subdirectory) 
+* `output_salt_file`: path to your desired RBCS salinity file
+* `output_mask_file`: path to your desired RBCS mask file
+
+with optional keyword arguments:
+* `nc_out`: path to a NetCDF file to also write the salinity and mask into for checking
+* `h0`: threshold bathymetry to define the continental shelf; default is `-1250` which works well in the Weddell Sea
+* `obcs_sponge`: if you are using an OBCS sponge, the width of that sponge in grid cells (equal to `spongeThickness` in `input/data.obcs`)
+* `split`: `180` or `0`, indicating the longitude you would like to split the SOSE grid at. If your domain contains 0°E, set `split=180` (default). If your domain contains 180°E, set `split=0.` If you have a circumpolar domain, try either and hope for the best - it's possible you will have points in the gap between SOSE's periodic boundary and you will have to write a patch to wrap the SOSE data around that boundary.
+
+There are also options to add artificial polynyas by restoring to higher surface salinities; you probably don't care about this, but if you do, read the code (function `sose_sss_restoring` in `forcing.py`).
+
+For example,
+```
+sose_sss_restoring('../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/SALT.RBCS', '../mitgcm/cases/WSB_001/input/MASK.RBCS', nc_out='sss_restoring.nc', h0=-1250, obcs_sponge=8, split=180)
+```
+Take a look at the NetCDF file to make sure nothing weird happened.
+
+## Edit MITgcm configuration files
+
+Copy the `output_salt_file` and `output_mask_file` to `input/`, if they weren't written directly in there.
+
+### `code/packages.conf`
+Make sure the line `rbcs` exists. If you had to add it, you'll also have to recompile the code.
+
+### `input/data.pkg`
+Set `useRBCS=.true.`
+
+### `input/data.rbcs`
+These changes are all made to section `&RBCS_PARM01`.
+
+Set `useRBCsalt=.true.` to switch on salinity restoring. 
+
+Set `relaxSFile` and `relaxMaskFile(2)` to the filenames of your salinity and mask files respectively.
+
+Set `rbcsForcingPeriod=-12` to indicate a monthly climatology.
+
+Finally, set `tauRelaxS` to the restoring timescale in seconds. I like to use 1 year for very weak restoring. You can also use 30 days for stronger restoring.
 
 # <a name="icebergs"></a>Interpolate iceberg meltwater
 
