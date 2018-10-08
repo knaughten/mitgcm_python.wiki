@@ -476,7 +476,7 @@ with optional keyword arguments:
 
 For example,
 ```
-iceberg_meltwater(‘../mitgcm/cases/WSK_001/grid/’, ‘icebergs_NEMO_G07/’, ‘../mitgcm/cases/WSK_001/input/iceberg_melt_NEMO’, nc_out=’icebergs.nc’, prec=32)
+iceberg_meltwater(‘../mitgcm/cases/WSK_001/grid/’, ‘icebergs_NEMO_G07/’, ‘../mitgcm/cases/WSK_001/input/iceberg_melt_WSK’, nc_out=’icebergs.nc’, prec=32)
 ```
 Take a look at the NetCDF file to make sure nothing weird happened.
 
