@@ -47,7 +47,7 @@ lon, lat = latlon_points(west_boundary, east_boundary, south_boundary, north_bou
 ```
 For example, a grid from 85°W to 30°E, 84.2°S to 61°S, with 0.25° resolution:
 ```
-lon, lat = latlon_points(-85, 30, -84.2, -61, 0.25, 'delY_WSB')
+lon, lat = latlon_points(-85, 30, -84.2, -61, 0.25, 'delY_WSK')
 ```
 The script will print the values of `Nx`, `Ny`, and their factors. You want `Nx` and `Ny` to have some factors in the 15-30 range, as these tend to be the most efficient tile sizes. If `Nx` and/or `Ny` don't have these factors, tweak your boundaries and try again until you're happy. Here is a nice looking result:
 ```
@@ -69,14 +69,14 @@ where
 
 For example,
 ```
-interp_bedmap2(lon, lat, '../topo_data/', 'WSB.nc', bed_file='bedmap2_bed_seb.flt')
+interp_bedmap2(lon, lat, '../topo_data/', 'WSK.nc', bed_file='bedmap2_bed_seb.flt')
 ```
 
 ## Edit land mask
 
 You might want to edit the land mask of your new domain. For example, Weddell Sea domains will typically fill everything west of the Antarctic Peninsula with land, and possibly extend the peninsula northwards, so the western boundary of the domain is closed. It can also be helpful to block out little islands and single-cell channels near the peninsula. 
 
-If you need to do something like this, take a look at the function `edit_mask` in `make_domain.py`. Create a new value for `key` (an identifier string for your domain, such as `'WSB'`) and code up a new case for the middle section of the function. It will help to look at the NetCDF file output by `interp_bedmap2` in something like ferret or ncview, and figure out exactly which sections you need to fill with land. 
+If you need to do something like this, take a look at the function `edit_mask` in `make_domain.py`. Create a new value for `key` (an identifier string for your domain, such as `'WSK'`) and code up a new case for the middle section of the function. It will help to look at the NetCDF file output by `interp_bedmap2` in something like ferret or ncview, and figure out exactly which sections you need to fill with land. 
 
 There are a few utility functions you can use, all stored in utils.py: 
 * `mask_box`: fill a box, defined by lat and lon boundaries, with land
@@ -90,7 +90,7 @@ edit_mask(nc_infile, nc_outfile, key=key)
 ```
 For example,
 ```
-edit_mask('WSB.nc', 'WSB_edited.nc', key='WSB')
+edit_mask('WSK.nc', 'WSK_edited.nc', key='WSK')
 ```
 
 ## Choose vertical layer thicknesses
@@ -109,7 +109,7 @@ where
 * `hFacMin` and `hFacMinDr`: agree with the values in your `input/data` namelist to MITgcm
 For example,
 ```
-remove_grid_problems('WSB_edited.nc', 'WSB_final.nc', 'dz_vals', hFacMin=0.1, hFacMinDr=20.)
+remove_grid_problems('WSK_edited.nc', 'WSK_final.nc', 'dz_vals', hFacMin=0.1, hFacMinDr=20.)
 ```
 
 ## Write to binary
@@ -119,7 +119,7 @@ write_topo_files(nc_file, bathy_file, draft_file)
 ```
 For example,
 ```
-write_topo_files('WSB_final.nc', 'bathy_WSB', 'draft_WSB')
+write_topo_files('WSK_final.nc', 'bathy_WSK', 'draft_WSK')
 ```
 
 ## Edit MITgcm configuration files
@@ -131,16 +131,16 @@ Section `&PARM01`:
 
 Section `&PARM04`: 
 * Update `xgOrigin`, `ygOrigin`, and `dxSpacing` based on the values printed by `latlon_points`.
-* Set `delYfile` to the file output by `latlon_points` (eg `'delY_WSB'`). 
+* Set `delYfile` to the file output by `latlon_points` (eg `'delY_WSK'`). 
 * `delR` should be a list of your vertical layer thicknesses. 
 
 Section `&PARM05`: 
-* Set `bathyFile` to the bathymetry file output by `write_topo_files` (eg `'bathy_WSB'`). 
+* Set `bathyFile` to the bathymetry file output by `write_topo_files` (eg `'bathy_WSK'`). 
 
 You'll probably also have to update the number of vertical layers in a few variables which have the form (number of layers)*constant. For my configuration I needed to change `tRef` and `sRef` (both in section `&PARM01`), but your configuration might have other such variables, or maybe even none. 
 
 ### `input/data.shelfice`
-Set `SHELFICEtopoFile` to the ice shelf draft file output by `write_topo_files` (eg `'draft_WSB'`).
+Set `SHELFICEtopoFile` to the ice shelf draft file output by `write_topo_files` (eg `'draft_WSK'`).
 Set `SHELFICEloadAnomalyFile` to some temporary filename (eg `'pload_tmp'`) - more on this later.
 
 ### `input/data.pkg`
@@ -228,7 +228,7 @@ with optional keyword arguments:
 
 For example,
 ```
-sose_ics('../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='sose_ics.nc', constant_t=-1.9, constant_s=34.4, split=180)
+sose_ics('../mitgcm/cases/WSK_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSK_001/input/', nc_out='sose_ics.nc', constant_t=-1.9, constant_s=34.4, split=180)
 ```
 Take a look at the NetCDF file to make sure nothing crazy happened.
 
@@ -242,7 +242,7 @@ where
 
 For example,
 ```
-calc_load_anomaly('../mitgcm/cases/WSB_001/grid/', '../mitgcm/cases/WSB_001/input/pload_WSB', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
+calc_load_anomaly('../mitgcm/cases/WSK_001/grid/', '../mitgcm/cases/WSK_001/input/pload_WSK', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
 ```
 
 ## Edit MITgcm configuration files
@@ -269,7 +269,7 @@ Set `SHELFICEloadAnomalyFile` to the filename output by `calc_load_anomaly`.
 
 This section interpolates open boundary conditions (OBCS) from the SOSE monthly climatology, for the following variables: temperature, salinity, horizontal ocean velocities, sea surface height, sea ice area and thickness, sea ice velocities. As in the last section, if this isn't the right dataset for your needs, the code will hopefully be a useful starting point.
 
-Your domain can have up to four open boundaries (north, south, east, west); in many cases it will just have one or two, as the other boundaries are closed (completely land). Make sure that none of the open boundaries include ice shelf cavities - you might have to sacrifice a small ice shelf cavity and fill it with land during the `edit_mask` step of grid generation (the WSB grid provides an example of how to do this). 
+Your domain can have up to four open boundaries (north, south, east, west); in many cases it will just have one or two, as the other boundaries are closed (completely land). Make sure that none of the open boundaries include ice shelf cavities - you might have to sacrifice a small ice shelf cavity and fill it with land during the `edit_mask` step of grid generation (the WSK grid provides an example of how to do this). 
 
 ## Get the data
 
@@ -295,10 +295,10 @@ with optional keyword arguments:
 * `nc_out`: path to a NetCDF file which the boundary conditions will also be written into, so you can check them quickly in Ferret or ncview and make sure everything looks okay.
 * `prec`: `32` or `64`, matching the value of `exf_iprec_obcs` in `input/data.exf`. If this isn't set, it defaults to the value of `exf_iprec` (which subsequently defaults to `32`). If you're not using EXF in your configuration, match the value of `readBinaryPrec` in `input/data` instead.
 
-For example, the WSB grid has open boundaries to the north and east:
+For example, the WSK grid has open boundaries to the north and east:
 ```
-sose_obcs('N', '../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='obcs_n.nc', prec=32)
-sose_obcs('E', '../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/', nc_out='obcs_e.nc', prec=32)
+sose_obcs('N', '../mitgcm/cases/WSK_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSK_001/input/', nc_out='obcs_n.nc', prec=32)
+sose_obcs('E', '../mitgcm/cases/WSK_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSK_001/input/', nc_out='obcs_e.nc', prec=32)
 ```
 Take a look at the NetCDF files to make sure everything looks okay.
 
@@ -320,7 +320,7 @@ where
 
 For example,
 ```
-balance_obcs('../mitgcm/cases/WSB_001/grid/', obcs_file_e_u='../mitgcm/cases/WSB_001/input/UVEL_SOSE.OBCS_E', obcs_file_n_v='../mitgcm/cases/WSB_001/input/VVEL_SOSE.OBCS_N', prec=32)
+balance_obcs('../mitgcm/cases/WSK_001/grid/', obcs_file_e_u='../mitgcm/cases/WSK_001/input/UVEL_SOSE.OBCS_E', obcs_file_n_v='../mitgcm/cases/WSK_001/input/VVEL_SOSE.OBCS_N', prec=32)
 ```
 
 The OBCS files will be overwritten with corrected fields.
@@ -331,7 +331,7 @@ balance_obcs(grid_path, obcs_file_w_u=obcs_file_w_u, obcs_file_e_u=obcs_file_e_u
 ```
 where `d_eta` is the change in area-averaged sea surface height in metres, and `d_t` is the length of your test simulation in years. For example,
 ```
-balance_obcs('../mitgcm/cases/WSB_001/grid/', obcs_file_e_u='../mitgcm/cases/WSB_001/input/UVEL_SOSE.OBCS_E', obcs_file_n_v='../mitgcm/cases/WSB_001/input/VVEL_SOSE.OBCS_N', prec=32, option='correct', d_eta=-7, d_t=6)
+balance_obcs('../mitgcm/cases/WSK_001/grid/', obcs_file_e_u='../mitgcm/cases/WSK_001/input/UVEL_SOSE.OBCS_E', obcs_file_n_v='../mitgcm/cases/WSK_001/input/VVEL_SOSE.OBCS_N', prec=32, option='correct', d_eta=-7, d_t=6)
 ```
 
 ## Edit MITgcm configuration files
@@ -425,7 +425,7 @@ There are also options to add artificial polynyas by restoring to higher surface
 
 For example,
 ```
-sose_sss_restoring('../mitgcm/cases/WSB_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSB_001/input/SALT.RBCS', '../mitgcm/cases/WSB_001/input/MASK.RBCS', nc_out='sss_restoring.nc', h0=-1250, obcs_sponge=8, split=180)
+sose_sss_restoring('../mitgcm/cases/WSK_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSK_001/input/SALT.RBCS', '../mitgcm/cases/WSK_001/input/MASK.RBCS', nc_out='sss_restoring.nc', h0=-1250, obcs_sponge=8, split=180)
 ```
 Take a look at the NetCDF file to make sure nothing weird happened.
 
@@ -476,7 +476,7 @@ with optional keyword arguments:
 
 For example,
 ```
-iceberg_meltwater(‘../mitgcm/cases/WSB_001/grid/’, ‘icebergs_NEMO_G07/’, ‘../mitgcm/cases/WSB_001/input/iceberg_melt_NEMO’, nc_out=’icebergs.nc’, prec=32)
+iceberg_meltwater(‘../mitgcm/cases/WSK_001/grid/’, ‘icebergs_NEMO_G07/’, ‘../mitgcm/cases/WSK_001/input/iceberg_melt_NEMO’, nc_out=’icebergs.nc’, prec=32)
 ```
 Take a look at the NetCDF file to make sure nothing weird happened.
 
