@@ -267,13 +267,15 @@ Set `SHELFICEloadAnomalyFile` to the filename output by `calc_load_anomaly`.
 
 # <a name="bc"></a>Interpolate boundary conditions
 
-This section interpolates open boundary conditions (OBCS) from the SOSE monthly climatology, for the following variables: temperature, salinity, horizontal ocean velocities, sea surface height, sea ice area and thickness, sea ice velocities. As in the last section, if this isn't the right dataset for your needs, the code will hopefully be a useful starting point.
+This section interpolates open boundary conditions (OBCS) from the monthly climatology of either SOSE or another MITgcm model, for the following variables: temperature, salinity, horizontal ocean velocities, and (if you want sea ice) sea ice area, thickness, and velocities.
 
 Your domain can have up to four open boundaries (north, south, east, west); in many cases it will just have one or two, as the other boundaries are closed (completely land). Make sure that none of the open boundaries include ice shelf cavities - you might have to sacrifice a small ice shelf cavity and fill it with land during the `edit_mask` step of grid generation (the WSK grid provides an example of how to do this). 
 
 ## Get the data
 
-As for [initial conditions](#sose-data). You will need a few extra SOSE variables this time: `UVEL`, `VVEL`, `ETAN`, `SIuice`, `SIvice`.
+If you are using SOSE, follow the instructions for [initial conditions](#sose-data). If you want sea ice OBCS, you will need a few extra SOSE variables this time: `UVEL`, `VVEL`, `ETAN`, `SIuice`, `SIvice`.
+
+If you are using another MITgcm model, you must have its monthly climatology in a single NetCDF file using xmitgcm naming conventions. 
 
 ## Interpolate
 
@@ -283,22 +285,24 @@ from mitgcm_python.ics_obcs import *
 ```
 Now for each open boundary, run
 ```
-sose_obcs(location, grid_path, sose_dir, output_dir, nc_out=nc_out, prec=prec)
+make_obcs(location, grid_path, input_path, output_dir, source=source, use_seaice=use_seaice, nc_out=nc_out, prec=prec)
 ```
 where
 * `location`: `'N'`, `'S'`, `'E'`, or `'W'`
-* `grid_path`: path to directory containing grid files
-* `sose_dir`: directory containing your SOSE monthly climatologies (and `grid/` subdirectory) 
+* `grid_path`: path to directory containing your binary grid files
+* `input_path`: if source='SOSE', path to directory containing your SOSE monthly climatologies (and `grid/` subdirectory); if source='MIT', path to NetCDF file containing its monthly climatology
 * `output_dir`: directory you would like the MITgcm OBCS files (binary) to be written into
 
 with optional keyword arguments:
+* `source`: 'SOSE' (default) or 'MIT'
+* `use_seaice`: whether to calculate sea ice OBCS (default True)
 * `nc_out`: path to a NetCDF file which the boundary conditions will also be written into, so you can check them quickly in Ferret or ncview and make sure everything looks okay.
 * `prec`: `32` or `64`, matching the value of `exf_iprec_obcs` in `input/data.exf`. If this isn't set, it defaults to the value of `exf_iprec` (which subsequently defaults to `32`). If you're not using EXF in your configuration, match the value of `readBinaryPrec` in `input/data` instead.
 
 For example, the WSK grid has open boundaries to the north and east:
 ```
-sose_obcs('N', '../mitgcm/cases/WSK_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSK_001/input/', nc_out='obcs_n.nc', prec=32)
-sose_obcs('E', '../mitgcm/cases/WSK_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSK_001/input/', nc_out='obcs_e.nc', prec=32)
+make_obcs('N', '../mitgcm/cases/WSK_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSK_001/input/', source='SOSE', use_seaice=True, nc_out='obcs_n.nc', prec=32)
+make_obcs('E', '../mitgcm/cases/WSK_001/grid/', '../SOSE_monthly_climatology/', '../mitgcm/cases/WSK_001/input/', source='SOSE', use_seaice=True, nc_out='obcs_e.nc', prec=32)
 ```
 Take a look at the NetCDF files to make sure everything looks okay.
 
