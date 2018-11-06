@@ -273,7 +273,7 @@ Your domain can have up to four open boundaries (north, south, east, west); in m
 
 ## Get the data
 
-If you are using SOSE, follow the instructions for [initial conditions](#sose-data). If you want sea ice OBCS, you will need a few extra SOSE variables this time: `UVEL`, `VVEL`, `ETAN`, `SIuice`, `SIvice`.
+If you are using SOSE, follow the instructions for [initial conditions](#sose-data). You will need a few extra SOSE variables this time: `UVEL`, `VVEL`, and (if you're using sea ice) `SIuice` and `SIvice`.
 
 If you are using another MITgcm model, you must have its monthly climatology in a single NetCDF file using xmitgcm naming conventions. 
 
