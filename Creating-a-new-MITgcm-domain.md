@@ -378,7 +378,7 @@ OBEhFile='SIheff_SOSE.OBCS_E'
 OBEuiceFile='SIuice_SOSE.OBCS_E'
 OBEviceFile='SIvice_SOSE.OBCS_E'
 ```
-and similarly for the other directions as needed. If you have a linear free surface (`nonlinFreeSurf=0` in `input/data`) then skip the `OBEeta` line.
+and similarly for the other directions as needed.
 
 Set `useOBCSprescribe=.true.`
 
