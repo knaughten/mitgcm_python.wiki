@@ -319,8 +319,8 @@ balance_obcs(grid_path, obcs_file_w_u=obcs_file_w_u, obcs_file_e_u=obcs_file_e_u
 ```
 where
 * `grid_path`: path to directory containing grid files
-* `obcs_file_w_u`, `obcs_file_e_u`, `obcs_file_s_v`, `obcs_file_n_v`: path to files output by `sose_obcs`, for `UVEL` at the western and eastern boundaries and `VVEL` at the southern and northern boundaries respectively. You only need to set the files where open boundaries exist; leave the others out.
-* `prec`: matches what you told `sose_obcs`
+* `obcs_file_w_u`, `obcs_file_e_u`, `obcs_file_s_v`, `obcs_file_n_v`: path to files output by `make_obcs`, for `UVEL` at the western and eastern boundaries and `VVEL` at the southern and northern boundaries respectively. You only need to set the files where open boundaries exist; leave the others out.
+* `prec`: matches what you told `make_obcs`
 
 For example,
 ```
