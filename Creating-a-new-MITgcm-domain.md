@@ -340,7 +340,7 @@ balance_obcs('../mitgcm/cases/WSK_001/grid/', obcs_file_e_u='../mitgcm/cases/WSK
 
 ## Edit MITgcm configuration files
 
-The newly generated OBCS files will be named, for example, `THETA_SOSE.OBCS_E` for temperature at the eastern boundary. Move them to `input/` if they're not there already. 
+The newly generated OBCS files will be named, for example, `THETA_SOSE.OBCS_E` for temperature at the eastern boundary using SOSE data. Move them to `input/` if they're not there already. 
 
 ### `code/packages.conf`
 Make sure the line `obcs` exists.
