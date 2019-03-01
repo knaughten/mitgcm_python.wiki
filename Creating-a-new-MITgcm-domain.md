@@ -69,7 +69,7 @@ where
 
 For example,
 ```
-interp_bedmap2(lon, lat, '../topo_data/', 'WSK.nc', bed_file='bedmap2_bed_seb.flt')
+interp_bedmap2(lon, lat, '../topo_data/', 'WSK.nc', bed_file='../topo_data/bedmap2_bed_seb.flt')
 ```
 
 ## Edit land mask
