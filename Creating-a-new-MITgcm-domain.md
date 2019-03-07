@@ -234,15 +234,16 @@ Take a look at the NetCDF file to make sure nothing crazy happened.
 
 ## Calculate pressure load anomaly
 ```
-calc_load_anomaly(grid_path, out_file, constant_t=constant_t, constant_s=constant_s, rhoConst=rhoConst)
+calc_load_anomaly(grid_path, out_file, ini_temp_file=ini_temp_file, ini_salt_file=ini_salt_file, constant_t=constant_t, constant_s=constant_s, rhoConst=rhoConst)
 ```
 where 
 * `out_file`: path to your desired binary output file
 * `rhoConst`: matches the value in `data/input`
+* `ini_temp_file`, `ini_salt_file`: output files from initial conditions for temperature and salinity
 
 For example,
 ```
-calc_load_anomaly('../mitgcm/cases/WSK_001/grid/', '../mitgcm/cases/WSK_001/input/pload_WSK', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
+calc_load_anomaly('../mitgcm/cases/WSK_001/grid/', '../mitgcm/cases/WSK_001/input/pload_WSK', ini_temp_file='../mitgcm/cases/WSK_001/input/THETA_SOSE.ini', ini_salt-file='../mitgcm/cases/WSK_001/input/SALT_SOSE.ini', constant_t=-1.9, constant_s=34.4, rhoConst=1035)
 ```
 
 ## Edit MITgcm configuration files
